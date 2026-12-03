@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { CARDS, QUESTIONS } from '../../public/js/data/content.js';
+import { EXTRA_MOCKS } from '../../public/js/data/mocks_extra.js';
 import { schedule, newCardState } from '../../public/js/srs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public');
@@ -281,7 +282,7 @@ try {
     const { ctx, page } = await seeded(mobile);
     await page.goto(BASE + '#/quiz');
     await page.waitForSelector('#fixed-mocks');
-    check('Quiz-Seite zeigt 4 feste Mocks', (await page.locator('[data-action="start-fixed"]').count()) === 4);
+    check('Quiz-Seite zeigt 8 feste Mocks (4 aus der Fragenbank, 4 exklusiv)', (await page.locator('[data-action="start-fixed"]').count()) === 8 && (await page.locator('.mock-tile.excl').count()) === 4);
     await page.click('[data-action="start-fixed"][data-id="m1"]');
     await page.waitForSelector('#mock-timer');
     const t = await page.textContent('#mock-timer');
@@ -369,6 +370,78 @@ try {
     await d.page.waitForSelector('#fixed-mocks');
     await shot(d.page, '26-mock-uebersicht-desktop.png', true);
     await d.ctx.close();
+  }
+  // ---------- 4. Exklusive Mocks 5–8 und Prüfungsreife ----------
+  {
+    const XQ = Object.fromEntries(EXTRA_MOCKS.flatMap((m) => m.questions).map((q) => [q.id, q]));
+    const { ctx, page } = await seeded(mobile);
+    await page.goto(BASE + '#/bereitschaft');
+    await page.waitForSelector('#ready-none');
+    check('Prüfungsreife ohne Mock: keine Zahl, sondern Hinweis + Start-Button', (await page.locator('[data-testid="ready-p"]').count()) === 0 && await page.isVisible('#ready-none [data-action="start-fixed"][data-id="x1"]'));
+    await page.locator('#ready-method summary').click();
+    await shot(page, '27-pruefungsreife-ohne-daten-mobil.png');
+    await page.click('#ready-none [data-action="start-fixed"][data-id="x1"]');
+    await page.waitForSelector('#mock-timer');
+    check('Exklusiver Mock 5 startet mit 4-h-Timer und 100 Fragen', /Mock-Prüfung 5/.test(await page.textContent('.topbar h1')) && /4:00:0\d|3:59:5\d/.test(await page.textContent('#mock-timer')) && (await page.locator('.qnav button').count()) === 100);
+    check('Exklusiver Mock rendert KaTeX ohne Fehler', (await page.locator('.math-error').count()) === 0);
+    const n = await page.evaluate(() => window.__frm.state.activeMock.qs.length);
+    for (let i = 0; i < n; i++) {
+      const pick = await page.evaluate(() => { const m = window.__frm.state.activeMock; return { qid: m.qs[m.idx], order: m.order[m.qs[m.idx]] }; });
+      const q = XQ[pick.qid];
+      const wantRight = q.area === 'VRM' ? i % 2 === 0 : i % 4 !== 0;   // VRM schwächer → größter Hebel
+      const target = wantRight ? q.answer : (q.answer + 1) % 4;
+      await page.locator('.opt').nth(pick.order.indexOf(target)).click();
+      if (i === 40) await shot(page, '28-mock5-exklusiv-frage-mobil.png');
+      if (i < n - 1) await page.click('[data-action="mock-next"]');
+    }
+    await page.locator('[data-action="mock-submit"]').first().click();
+    await page.waitForSelector('text=Mock-Auswertung');
+    const last = await page.evaluate(() => { const s = window.__frm.state; return s.mocks[s.mocks.length - 1]; });
+    check('Mock 5 gespeichert mit Themen und Anteil bekannter Fragen = 0', last.mockId === 'x1' && last.n === 100 && last.seen === 0 && Object.keys(last.byTopic).length >= 38, JSON.stringify({ id: last.mockId, seen: last.seen, c: last.correct }));
+    await page.click('[data-testid="to-readiness"]');
+    await page.waitForSelector('#ready-main');
+    const p1 = await page.textContent('[data-testid="ready-p"]');
+    check('Prüfungsreife nach 1 Mock: Wahrscheinlichkeit + Warnung „wenig Daten“', /^\d{1,3} %$/.test(p1.trim()) && await page.isVisible('#ready-low'), p1);
+    check('Prüfungsreife: 4 Bereiche, Szenarien 60/65/70 %, Hebel-Hinweis', (await page.locator('#ready-areas tbody tr').count()) === 4 && (await page.locator('#ready-score tbody tr').count()) === 3 && /Größter Hebel/.test(await page.textContent('#ready-areas')));
+    check('Prüfungsreife: Bereichstabelle passt aufs iPhone (kein horizontales Scrollen)', await page.evaluate(() => { const t = document.querySelector('#ready-areas table'); const c = document.querySelector('#ready-areas'); return t.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1; }));
+    check('Prüfungsreife: VRM (am schwächsten, 30 %) ist größter Hebel', /Valuation and Risk Models/.test(await page.textContent('#ready-areas p')));
+    await shot(page, '29-pruefungsreife-ein-mock-mobil.png', true);
+    await page.goto(BASE + '#/');
+    await page.waitForSelector('#ready-home');
+    check('Übersicht zeigt Prüfungsreife-Karte', /Bestehens-Wahrscheinlichkeit/.test(await page.textContent('#ready-home')));
+    await page.locator('#ready-home').scrollIntoViewIfNeeded();
+    await shot(page, '30-uebersicht-pruefungsreife-mobil.png');
+    await ctx.close();
+  }
+  {
+    // Zustand mit mehreren Mocks (inkl. Wiederholung und Kurz-Mock) → belastbare Schätzung, Desktop
+    const DAY = 864e5, T = Date.now();
+    const mk = (acc, daysAgo, id, n = 100) => { const byArea = {}; let c = 0; for (const [a, w] of Object.entries({ FRM: 20, QA: 20, FMP: 30, VRM: 30 })) { const k = Math.round(n * w / 100); const ok = Math.round(k * acc[a]); byArea[a] = { n: k, ok }; c += ok; } return { ts: T - daysAgo * DAY, n, correct: c, byArea, durationSec: 12000, ...(id ? { mockId: id, title: id[0] === 'x' ? 'Mock-Prüfung ' + (4 + Number(id.slice(1))) : 'Mock-Prüfung ' + id.slice(1) } : {}), seen: id && id[0] === 'm' ? 0.4 : 0 }; };
+    const st2 = { ...state, mocks: [mk({ FRM: 0.6, QA: 0.55, FMP: 0.6, VRM: 0.55 }, 40, 'm1'), mk({ FRM: 0.7, QA: 0.6, FMP: 0.65, VRM: 0.6 }, 25, 'x1'), mk({ FRM: 0.9, QA: 0.9, FMP: 0.9, VRM: 0.9 }, 20, 'm1'), mk({ FRM: 0.7, QA: 0.7, FMP: 0.7, VRM: 0.7 }, 12, null, 10), mk({ FRM: 0.75, QA: 0.65, FMP: 0.7, VRM: 0.62 }, 9, 'x2'), mk({ FRM: 0.75, QA: 0.7, FMP: 0.72, VRM: 0.66 }, 2, 'x3')] };
+    const r = await newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+    await r.page.addInitScript((s) => { localStorage.setItem('frm-lern-app-v1', s); }, JSON.stringify(st2));
+    await r.page.goto(BASE + '#/bereitschaft');
+    await r.page.waitForSelector('#ready-main');
+    check('Mehrere Mocks: keine „wenig Daten“-Warnung, Verlaufsgrafik sichtbar', !(await r.page.isVisible('#ready-low')) && (await r.page.locator('svg.trend circle').count()) === 4);
+    const hist = await r.page.textContent('#ready-history');
+    check('Verlauf markiert Wiederholung und Kurz-Mock als „zählt nicht“', /nein – Wiederholung/.test(hist) && /nein – unter 20 Fragen/.test(hist));
+    const p = Number((await r.page.textContent('[data-testid="ready-p"]')).replace(/\D/g, ''));
+    check('Bestehens-Wahrscheinlichkeit plausibel (Ergebnisse ~70 %: zwischen 30 und 90 %)', p >= 30 && p <= 90, String(p));
+    await shot(r.page, '31-pruefungsreife-desktop.png', true);
+    await r.page.goto(BASE + '#/');
+    await r.page.waitForSelector('#ready-home');
+    await shot(r.page, '32-uebersicht-mit-pruefungsreife-desktop.png', true);
+    await r.page.goto(BASE + '#/formeln');
+    await r.page.fill('#fx-q', 'kupiec');
+    await r.page.waitForTimeout(150);
+    check('Formelsammlung-Ergänzung: Suche „kupiec“ findet den Kupiec-POF-Test', (await r.page.locator('.formula h3').allTextContents()).includes('Kupiec-POF-Test'));
+    await r.page.fill('#fx-q', 'hamada');
+    await r.page.waitForTimeout(150);
+    check('Formelsammlung-Ergänzung: Hamada mit Beispiel und Kartenlink', (await r.page.locator('.formula').count()) === 1 && (await r.page.locator('.formula .fx-cards a').count()) >= 1);
+    await r.page.fill('#fx-q', '');
+    await r.page.waitForTimeout(150);
+    check('Formelsammlung zeigt jetzt ≥ 140 Formeln', (await r.page.locator('.formula').count()) >= 140);
+    await r.ctx.close();
   }
 } catch (e) {
   console.error(e);
