@@ -51,6 +51,50 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f776bac0f",
+"unit": "frm1",
+"area": "FRM",
+"name": "Bernoulli-Gesamtverlust und Diversifikation unabhängiger Kredite",
+"tex": "\\sigma_{\\text{Portf}}=\\sigma_{\\text{Einzel}}\\sqrt{n}\\quad(\\text{bei Unabhängigkeit, absolut})",
+"vars": [
+[
+"n",
+"Anzahl unabhängiger gleicher Kredite"
+]
+],
+"example": "Einzelkredit-UL 2,0 Mio., $n=16$: Portfolio-UL $=8{,}0$ Mio. (pro Kredit nur $0{,}50$ Mio.).",
+"cards": [
+"c_32e08e4e52",
+"c_355f066510",
+"c_5fec34b8c0",
+"c_ded8129d44"
+]
+},
+{
+"id": "f10260527",
+"unit": "frm1",
+"area": "FRM",
+"name": "EAD mit Kreditkonversionsfaktor",
+"tex": "EAD = \\text{gezogen} + CCF\\cdot\\text{ungezogen}",
+"vars": [
+[
+"EAD",
+"Forderung bei Ausfall"
+],
+[
+"CCF",
+"Kreditkonversionsfaktor: erwarteter Ziehungsanteil der offenen Linie"
+]
+],
+"example": "Linie 10 Mio., 6 gezogen, CCF 75 %: $EAD=6+0{,}75\\cdot4=9{,}0$ Mio. CCF: erwarteter Ziehungsanteil der offenen Linie bis zum Ausfall",
+"cards": [
+"c_5e7c650984",
+"c_5fec34b8c0",
+"c_0fcf83089b",
+"c_848796bdb3"
+]
+},
+{
 "id": "f3b8dfc52",
 "unit": "frm2",
 "area": "FRM",
@@ -76,6 +120,30 @@ export const FORMULAS = [
 "c_8101d4d818",
 "c_b7c5d533a2",
 "c_b82a31e01b"
+]
+},
+{
+"id": "f62aa3a65",
+"unit": "frm4",
+"area": "FRM",
+"name": "Tranchenverlust",
+"tex": "L_{\\text{Tranche}} = \\frac{\\min(\\max(L-A,0),\\,D-A)}{D-A}",
+"vars": [
+[
+"A, D",
+"Attachment- und Detachment-Punkt"
+],
+[
+"L",
+"Verlust des Pools in % des Pools"
+]
+],
+"example": "Pool verliert 9 %, Tranche 5–15 %: $L_T=40\\%$ des Tranchennominals A Attachment, D Detachment, L Poolverlust (in % des Pools)",
+"cards": [
+"c_b4485b6819",
+"c_85102e09d4",
+"c_9a0cb3fdfa",
+"c_dc4b766dac"
 ]
 },
 {
@@ -210,6 +278,131 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f510b3b09",
+"unit": "frm5",
+"area": "FRM",
+"name": "Kapitalmarktlinie (CML)",
+"tex": "E[R_P] = r_f + \\frac{E[R_M]-r_f}{\\sigma_M}\\,\\sigma_P",
+"vars": [
+[
+"\\sigma_P",
+"Volatilität des effizienten Portfolios"
+],
+[
+"\\frac{E[R_M]-r_f}{\\sigma_M}",
+"Sharpe Ratio des Marktportfolios"
+]
+],
+"example": "$r_f=2\\%$, $E[R_M]=8\\%$, $\\sigma_M=15\\%$, $\\sigma_P=10\\%$: $E[R_P]=6{,}0\\%$ Nur für effiziente Portfolios (rf + Marktportfolio); Steigung = Sharpe Ratio des Marktes",
+"cards": [
+"c_3a01891753",
+"c_6fd131e3c0",
+"c_1bd4e34da2"
+]
+},
+{
+"id": "f3ea7db8a",
+"unit": "frm5",
+"area": "FRM",
+"name": "Gesamtrisiko-Zerlegung",
+"tex": "\\sigma_i^2 = \\beta_i^2\\sigma_M^2 + \\sigma_{\\varepsilon}^2",
+"vars": [
+[
+"\\beta_i^2\\sigma_M^2",
+"systematisches Risiko"
+],
+[
+"\\sigma_\\varepsilon^2",
+"idiosynkratisches (diversifizierbares) Risiko"
+]
+],
+"example": "$\\sigma_i=30\\%$, $\\beta=1{,}2$, $\\sigma_M=15\\%$: idiosynkratisch $\\sigma_\\varepsilon=24{,}00\\%$ Systematisches + idiosynkratisches Risiko; $R^2=\\beta^2\\sigma_M^2/\\sigma_i^2$",
+"cards": [
+"c_d69c1c7802",
+"c_355f066510",
+"c_1bd4e34da2",
+"c_17b57ce583"
+]
+},
+{
+"id": "f2db8e347",
+"unit": "frm5",
+"area": "FRM",
+"name": "Hamada (Beta und Verschuldung)",
+"tex": "\\beta_L = \\beta_U\\,[1+(1-t)\\,D/E]",
+"vars": [
+[
+"\\beta_U",
+"unverschuldetes (Asset-)Beta"
+],
+[
+"t",
+"Steuersatz"
+],
+[
+"D/E",
+"Verschuldungsgrad"
+]
+],
+"example": "$\\beta_U=0{,}8$, $t=30\\%$, $D/E=1$: $\\beta_L=1{,}36$ Eigenkapital-Beta steigt mit dem Verschuldungsgrad",
+"cards": [
+"c_41b8ef0c72",
+"c_db6d71efbc",
+"c_30df3c3b72",
+"c_1bd4e34da2"
+]
+},
+{
+"id": "f87a53773",
+"unit": "frm6",
+"area": "FRM",
+"name": "APT (Mehrfaktormodell)",
+"tex": "E(R_i)=r_f+\\sum_{k}\\beta_{i,k}\\,\\lambda_k",
+"vars": [
+[
+"\\beta_{i,k}",
+"Sensitivität auf Faktor $k$"
+],
+[
+"\\lambda_k",
+"Risikoprämie von Faktor $k$"
+]
+],
+"example": "$r_f=3\\,\\%$, $\\beta_1=1{,}2$, $\\lambda_1=5\\,\\%$, $\\beta_2=0{,}4$, $\\lambda_2=2\\,\\%$: $E(R)=9{,}8\\,\\%$.",
+"cards": [
+"c_edbd83fb97",
+"c_64778bdea3",
+"c_bf7e2c9d42"
+]
+},
+{
+"id": "fbc3dd0e4",
+"unit": "frm6",
+"area": "FRM",
+"name": "Fama-French-Dreifaktormodell",
+"tex": "R_i-r_f=\\alpha+\\beta_M(R_M-r_f)+\\beta_{S}\\,SMB+\\beta_{V}\\,HML+\\varepsilon",
+"vars": [
+[
+"SMB",
+"Small minus Big (Größenprämie)"
+],
+[
+"HML",
+"High minus Low (Value-Prämie)"
+],
+[
+"\\varepsilon",
+"Residuum"
+]
+],
+"example": "$\\beta_M=1{,}0$, $\\beta_S=0{,}3$, $\\beta_V=0{,}2$; Marktprämie 6\\,\\%, SMB 2\\,\\%, HML 3\\,\\%: erwartete Überrendite $=7{,}2\\,\\%$.",
+"cards": [
+"c_17b57ce583",
+"c_91c1cd1f71",
+"c_91101f4295"
+]
+},
+{
 "id": "f6c3c59be",
 "unit": "frm7",
 "area": "FRM",
@@ -321,73 +514,24 @@ export const FORMULAS = [
 ]
 },
 {
-"id": "f87a53773",
-"unit": "frm6",
+"id": "f24023aaa",
+"unit": "frm7",
 "area": "FRM",
-"name": "APT (Mehrfaktormodell)",
-"tex": "E(R_i)=r_f+\\sum_{k}\\beta_{i,k}\\,\\lambda_k",
+"name": "Sortino Ratio",
+"tex": "S = \\frac{E[R_P]-MAR}{\\sqrt{\\tfrac1n\\sum \\min(0,R_t-MAR)^2}}",
 "vars": [
 [
-"\\beta_{i,k}",
-"Sensitivität auf Faktor $k$"
+"MAR",
+"Mindestrendite (Minimum Acceptable Return)"
 ],
 [
-"\\lambda_k",
-"Risikoprämie von Faktor $k$"
+"\\sigma_{\\text{down}}",
+"Downside Deviation"
 ]
 ],
-"example": "$r_f=3\\,\\%$, $\\beta_1=1{,}2$, $\\lambda_1=5\\,\\%$, $\\beta_2=0{,}4$, $\\lambda_2=2\\,\\%$: $E(R)=9{,}8\\,\\%$.",
+"example": "Renditen 5; −3; 8; −1; 6 %, MAR 0: Mittel 3,0 %, Downside-Dev. 1,414 % → $S=2{,}121$ Nur Abweichungen unter der Mindestrendite (MAR) zählen",
 "cards": [
-"c_edbd83fb97",
-"c_64778bdea3",
-"c_bf7e2c9d42"
-]
-},
-{
-"id": "fbc3dd0e4",
-"unit": "frm6",
-"area": "FRM",
-"name": "Fama-French-Dreifaktormodell",
-"tex": "R_i-r_f=\\alpha+\\beta_M(R_M-r_f)+\\beta_{S}\\,SMB+\\beta_{V}\\,HML+\\varepsilon",
-"vars": [
-[
-"SMB",
-"Small minus Big (Größenprämie)"
-],
-[
-"HML",
-"High minus Low (Value-Prämie)"
-],
-[
-"\\varepsilon",
-"Residuum"
-]
-],
-"example": "$\\beta_M=1{,}0$, $\\beta_S=0{,}3$, $\\beta_V=0{,}2$; Marktprämie 6\\,\\%, SMB 2\\,\\%, HML 3\\,\\%: erwartete Überrendite $=7{,}2\\,\\%$.",
-"cards": [
-"c_17b57ce583",
-"c_91c1cd1f71",
-"c_91101f4295"
-]
-},
-{
-"id": "f776bac0f",
-"unit": "frm1",
-"area": "FRM",
-"name": "Bernoulli-Gesamtverlust und Diversifikation unabhängiger Kredite",
-"tex": "\\sigma_{\\text{Portf}}=\\sigma_{\\text{Einzel}}\\sqrt{n}\\quad(\\text{bei Unabhängigkeit, absolut})",
-"vars": [
-[
-"n",
-"Anzahl unabhängiger gleicher Kredite"
-]
-],
-"example": "Einzelkredit-UL 2,0 Mio., $n=16$: Portfolio-UL $=8{,}0$ Mio. (pro Kredit nur $0{,}50$ Mio.).",
-"cards": [
-"c_32e08e4e52",
-"c_355f066510",
-"c_5fec34b8c0",
-"c_ded8129d44"
+"c_f2c1ba4b8a"
 ]
 },
 {
@@ -734,6 +878,34 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f6c4235b3",
+"unit": "qa5",
+"area": "QA",
+"name": "χ²-Test auf Varianz",
+"tex": "\\chi^2=\\frac{(n-1)s^2}{\\sigma_0^2}",
+"vars": [
+[
+"s^2",
+"Stichprobenvarianz"
+],
+[
+"\\sigma_0^2",
+"Varianz unter der Nullhypothese"
+],
+[
+"n-1",
+"Freiheitsgrade"
+]
+],
+"example": "$n=25$, $s=2{,}4$, $\\sigma_0=2$: $\\chi^2=34{,}56$ $n-1$ Freiheitsgrade",
+"cards": [
+"c_b1a1dc63b8",
+"c_fb4e3e2672",
+"c_1bab850803",
+"c_4a4067fdc5"
+]
+},
+{
 "id": "fb0cc2e20",
 "unit": "qa6",
 "area": "QA",
@@ -927,6 +1099,31 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f80adf86e",
+"unit": "qa8",
+"area": "QA",
+"name": "Informationskriterien",
+"tex": "AIC=n\\ln\\frac{RSS}{n}+2k,\\quad BIC=n\\ln\\frac{RSS}{n}+k\\ln n",
+"vars": [
+[
+"RSS",
+"Residuenquadratsumme"
+],
+[
+"k",
+"Zahl der Parameter"
+],
+[
+"n",
+"Zahl der Beobachtungen"
+]
+],
+"example": "$n=100$, RSS 50, $k=3$: $BIC=−55{,}50$ Kleiner ist besser; BIC bestraft Parameter stärker (ab n ≥ 8)",
+"cards": [
+"c_fa88366746"
+]
+},
+{
 "id": "f3f905ef1",
 "unit": "qa9",
 "area": "QA",
@@ -1082,6 +1279,105 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "fe57db90e",
+"unit": "fmp1",
+"area": "FMP",
+"name": "Leverage-Ratio und Eigenkapitalquote",
+"tex": "\\text{Leverage}=\\frac{\\text{Aktiva}}{\\text{Eigenkapital}},\\quad R_{EK}=\\text{Leverage}\\cdot R_{A}-(\\text{Leverage}-1)\\cdot r_D",
+"vars": [
+[
+"R_A",
+"Rendite auf Aktiva"
+],
+[
+"r_D",
+"Fremdkapitalzins"
+]
+],
+"example": "Aktiva 100, EK 5 (Leverage 20), $R_A=3\\,\\%$, $r_D=2\\,\\%$: $R_{EK}=22\\,\\%$.",
+"cards": [
+"c_1e75b38fac",
+"c_ef7f487edd",
+"c_31378d2947",
+"c_bb2c3b0476"
+]
+},
+{
+"id": "f8cc0201a",
+"unit": "fmp1",
+"area": "FMP",
+"name": "Combined und Operating Ratio",
+"tex": "CR=\\text{Schadenquote}+\\text{Kostenquote},\\quad OR=CR-\\text{Kapitalanlagequote}",
+"vars": [
+[
+"\\text{Schadenquote}",
+"Schäden / Prämien"
+],
+[
+"\\text{Kostenquote}",
+"Kosten / Prämien"
+],
+[
+"\\text{Kapitalanlagequote}",
+"Kapitalerträge / Prämien"
+]
+],
+"example": "Schaden 70 %, Kosten 28 %, Kapitalanlagen 6 %: $OR=92\\%$ Unter 100 % profitabel",
+"cards": [
+"c_9b0638cdc3",
+"c_12c63a3d4e",
+"c_6229b16d34",
+"c_bb2c3b0476"
+]
+},
+{
+"id": "fdc28f27e",
+"unit": "fmp1",
+"area": "FMP",
+"name": "NAV je Anteil",
+"tex": "NAV=\\frac{\\text{Vermögen}-\\text{Verbindlichkeiten}}{\\text{Anteile}}",
+"vars": [
+[
+"\\text{Vermögen}",
+"Marktwert der Anlagen"
+],
+[
+"\\text{Anteile}",
+"ausgegebene Fondsanteile"
+]
+],
+"example": "820 Mio. Vermögen, 20 Mio. Verbindlichkeiten, 40 Mio. Anteile: $20$ EUR Offene Fonds geben zum NAV aus und nehmen zurück",
+"cards": [
+"c_99930c1421",
+"c_a34050abeb",
+"c_1b92c58707"
+]
+},
+{
+"id": "fbcd41437",
+"unit": "fmp2",
+"area": "FMP",
+"name": "Initial und Variation Margin",
+"tex": "\\text{Variation Margin}_t=Q\\,(F_t-F_{t-1})\\cdot\\text{Multiplikator}",
+"vars": [
+[
+"Q",
+"Anzahl Kontrakte"
+],
+[
+"F_t",
+"Settlement-Preis"
+]
+],
+"example": "Long 10 Kontrakte, Multiplikator 50 EUR, Future fällt von 4 000 auf 3 980: Variation Margin $=10\\cdot50\\cdot(-20)=-10\\,000$ EUR (Nachschuss).",
+"cards": [
+"c_1b92c58707",
+"c_468705959e",
+"c_a7a080fd6b",
+"c_a07d6ac0c6"
+]
+},
+{
 "id": "fd3c92741",
 "unit": "fmp3",
 "area": "FMP",
@@ -1126,6 +1422,88 @@ export const FORMULAS = [
 "c_31378d2947",
 "c_40ffb1e4f1",
 "c_213e704cfc"
+]
+},
+{
+"id": "fcb96c158",
+"unit": "fmp3",
+"area": "FMP",
+"name": "Optimale Kontraktzahl",
+"tex": "N^*=h^*\\,\\frac{Q_A}{Q_F}\\quad\\text{(Tailing: } N^*=h^*\\tfrac{V_A}{V_F})",
+"vars": [
+[
+"h^*",
+"Minimum-Varianz-Hedge-Ratio"
+],
+[
+"Q_A, Q_F",
+"abzusichernde Menge, Kontraktgröße"
+],
+[
+"V_A, V_F",
+"Positionswert, Futureswert (Tailing)"
+]
+],
+"example": "$h^*=0{,}72$, 2 Mio. Gallonen, Kontrakt 42.000: $N^*=34{,}29$ $Q_A$ abzusichernde Menge, $Q_F$ Kontraktgröße",
+"cards": [
+"c_dad800c023",
+"c_dc9dd1e934",
+"c_9b30ab18f9",
+"c_2c26a2df29"
+]
+},
+{
+"id": "f8ce020e2",
+"unit": "fmp3",
+"area": "FMP",
+"name": "Beta-Anpassung mit Indexfutures",
+"tex": "N=(\\beta^*-\\beta)\\,\\frac{P}{F\\cdot m}",
+"vars": [
+[
+"\\beta, \\beta^*",
+"aktuelles und Ziel-Beta"
+],
+[
+"P",
+"Portfoliowert"
+],
+[
+"F\\cdot m",
+"Futurespreis mal Multiplikator"
+]
+],
+"example": "P 50 Mio., $\\beta=1{,}2\\to0{,}5$, F 5.000, m 50: $N=−140$ Negativ ⇒ Futures verkaufen",
+"cards": [
+"c_9b30ab18f9",
+"c_dc9dd1e934"
+]
+},
+{
+"id": "f2a13be84",
+"unit": "fmp3",
+"area": "FMP",
+"name": "Basis und effektiver Preis",
+"tex": "b=S-F,\\quad \\text{Effektivpreis}=F_1+b_2",
+"vars": [
+[
+"b",
+"Basis = Kassa − Futures"
+],
+[
+"F_1",
+"Futurespreis beim Abschluss"
+],
+[
+"b_2",
+"Basis beim Auflösen"
+]
+],
+"example": "$F_1=80$, im Juli $S_2=74$, $F_2=75{,}2$: Effektivpreis $78{,}80$ Short Hedge: Verkaufspreis $S_2+(F_1-F_2)$",
+"cards": [
+"c_edea69a120",
+"c_40ffb1e4f1",
+"c_213e704cfc",
+"c_31378d2947"
 ]
 },
 {
@@ -1229,6 +1607,62 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f491cccf5",
+"unit": "fmp4",
+"area": "FMP",
+"name": "Forward mit Ertragsrendite",
+"tex": "F_0=S_0\\,e^{(r-q)T}",
+"vars": [
+[
+"q",
+"stetige Dividendenrendite bzw. ausländischer Zins"
+],
+[
+"r",
+"stetiger risikofreier Zins"
+],
+[
+"T",
+"Laufzeit in Jahren"
+]
+],
+"example": "Index 4.000, $r=4\\%$, $q=1{,}5\\%$, $T=0{,}5$: $F=4.050{,}31$ q: stetige Dividendenrendite bzw. ausländischer Zins",
+"cards": [
+"c_379c5d4fa4",
+"c_14b6acc097",
+"c_2d76a49dd2",
+"c_3399349155"
+]
+},
+{
+"id": "ff6299c7f",
+"unit": "fmp4",
+"area": "FMP",
+"name": "Commodity-Forward",
+"tex": "F_0=(S_0+U)\\,e^{(r-y)T}",
+"vars": [
+[
+"U",
+"Barwert der Lagerkosten"
+],
+[
+"y",
+"Convenience Yield"
+],
+[
+"r",
+"stetiger Zins"
+]
+],
+"example": "Gold 1.900, Lagerkosten 5 in 6 Monaten, $r=4\\%$, $y=0$: $F=1.982{,}64$ U Barwert der Lagerkosten, y Convenience Yield",
+"cards": [
+"c_2d76a49dd2",
+"c_3399349155",
+"c_101fe93b97",
+"c_6a40e19359"
+]
+},
+{
 "id": "f2fe504bc",
 "unit": "fmp5",
 "area": "FMP",
@@ -1296,6 +1730,30 @@ export const FORMULAS = [
 "c_f7605c4e7c",
 "c_3c10efbc8a",
 "c_3df6fc7f6b"
+]
+},
+{
+"id": "f1094e7b4",
+"unit": "fmp5",
+"area": "FMP",
+"name": "Forward-Zins (diskret)",
+"tex": "(1+f_{1,2})^{T_2-T_1}=\\frac{(1+r_2)^{T_2}}{(1+r_1)^{T_1}}",
+"vars": [
+[
+"r_1, r_2",
+"Kassazinsen für T_1 und T_2"
+],
+[
+"f_{1,2}",
+"Terminzins von T_1 bis T_2"
+]
+],
+"example": "$r_1=3\\%$, $r_2=3{,}5\\%$: $f=4{,}002\\%$ Jährliche Verzinsung",
+"cards": [
+"c_3df6fc7f6b",
+"c_cb7ed61a87",
+"c_14b6acc097",
+"c_16b7e0932c"
 ]
 },
 {
@@ -1367,6 +1825,56 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f2b4b628d",
+"unit": "fmp6",
+"area": "FMP",
+"name": "Duration-basierter Futures-Hedge",
+"tex": "N^*=\\frac{P\\,D_P}{V_F\\,D_F}",
+"vars": [
+[
+"P, D_P",
+"Portfoliowert und -duration"
+],
+[
+"V_F, D_F",
+"Kontraktwert und Duration des CTD"
+]
+],
+"example": "P 20 Mio., $D_P=7$, $V_F=110.000$, $D_F=6{,}5$: $N^*=195{,}8$ $V_F$ Kontraktwert, $D_F$ Duration des CTD",
+"cards": [
+"c_2c26a2df29",
+"c_050b8208a4",
+"c_12dce60a1e",
+"c_bfb7c52328"
+]
+},
+{
+"id": "f17a2104a",
+"unit": "fmp6",
+"area": "FMP",
+"name": "Lieferung beim Bond-Future",
+"tex": "\\text{Erhalt}=F_{\\text{quot}}\\cdot CF+AI,\\quad \\text{Kosten}=P_{\\text{quot}}-F_{\\text{quot}}\\cdot CF",
+"vars": [
+[
+"CF",
+"Konversionsfaktor"
+],
+[
+"AI",
+"Stückzinsen"
+],
+[
+"P_{\\text{quot}}",
+"notierter (Clean-)Preis der Anleihe"
+]
+],
+"example": "$F=112$, $CF=1{,}05$, Stückzins 1,2: Erhalt $118{,}80$ CTD = Anleihe mit den niedrigsten Lieferkosten",
+"cards": [
+"c_6e78eae59a",
+"c_c6bbb03cb2"
+]
+},
+{
 "id": "f196fbf03",
 "unit": "fmp7",
 "area": "FMP",
@@ -1425,6 +1933,71 @@ export const FORMULAS = [
 "cards": [
 "c_59f3b1047a",
 "c_d23b5c256c"
+]
+},
+{
+"id": "fd0cc9056",
+"unit": "fmp7",
+"area": "FMP",
+"name": "Spread-Auszahlungen",
+"tex": "\\text{Bull Call: }\\max(S-K_1,0)-\\max(S-K_2,0)",
+"vars": [
+[
+"K_1 < K_2",
+"Basispreise"
+],
+[
+"S",
+"Kurs bei Fälligkeit"
+]
+],
+"example": "$K_1=100$ (6), $K_2=110$ (2), $S_T=108$: Gewinn $4$ Gewinn = Auszahlung − Nettoprämie",
+"cards": [
+"c_9b8a8afba2",
+"c_53e65fecda",
+"c_70c52b7a51",
+"c_75a60d1b2a"
+]
+},
+{
+"id": "f8d855e27",
+"unit": "fmp8",
+"area": "FMP",
+"name": "Digitale Option (Cash-or-nothing)",
+"tex": "c_{\\text{digital}}=Q\\,e^{-rT}N(d_2)",
+"vars": [
+[
+"Q",
+"Auszahlungsbetrag"
+],
+[
+"N(d_2)",
+"risikoneutrale Wahrscheinlichkeit $S_T>K$"
+]
+],
+"example": "$Q=100$, $r=3\\,\\%$, $T=1$, $N(d_2)=0{,}55$: Preis $=53{,}37$.",
+"cards": [
+"c_730a1efc6a"
+]
+},
+{
+"id": "f41aba3e9",
+"unit": "fmp8",
+"area": "FMP",
+"name": "Asiatische Option (arithmetischer Durchschnitt)",
+"tex": "c_{\\text{Asia}}=e^{-rT}\\,E\\!\\left[\\max(\\bar S-K,0)\\right]",
+"vars": [
+[
+"\\bar S",
+"Durchschnittskurs über die Laufzeit"
+]
+],
+"example": "Asiatische Optionen sind billiger als europäische Standardoptionen, weil die Volatilität des Durchschnitts kleiner ist.",
+"cards": [
+"c_0281f8cecd",
+"c_3368765284",
+"c_a30f0945be",
+"c_c0ca4d53f5"
 ]
 },
 {
@@ -1495,6 +2068,76 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "fa463432d",
+"unit": "fmp9",
+"area": "FMP",
+"name": "Kreuzkurs",
+"tex": "\\frac{JPY}{EUR}=\\frac{USD}{EUR}\\cdot\\frac{JPY}{USD}",
+"vars": [
+[
+"\\text{USD/EUR}",
+"USD je EUR"
+],
+[
+"\\text{JPY/USD}",
+"JPY je USD"
+]
+],
+"example": "EUR/USD 1,09, USD/JPY 150: EUR/JPY $163{,}5$ Einheiten kürzen sich",
+"cards": [
+"c_f05d132c19",
+"c_d45d0befcb",
+"c_ee52b1cedf",
+"c_efb4fdf796"
+]
+},
+{
+"id": "f2dfe09a7",
+"unit": "fmp9",
+"area": "FMP",
+"name": "Stückzinsen",
+"tex": "AI=\\frac{c}{m}\\cdot\\frac{\\text{Tage seit Kupon}}{\\text{Tage der Periode}}",
+"vars": [
+[
+"c/m",
+"Kupon je Periode"
+],
+[
+"\\text{Tage}",
+"nach Zinsmethode (Act/Act, 30/360)"
+]
+],
+"example": "5 % halbjährlich, 60 von 181 Tagen: $AI=0{,}8287$ Act/Act (Staatsanleihen), 30/360 (viele Corporates)",
+"cards": [
+"c_252ac3638b",
+"c_e8589fb7b2"
+]
+},
+{
+"id": "f020ad299",
+"unit": "fmp9",
+"area": "FMP",
+"name": "Hazard Rate und Überleben",
+"tex": "S(t)=e^{-\\lambda t},\\quad P(t-1<\\tau\\le t)=e^{-\\lambda(t-1)}-e^{-\\lambda t}",
+"vars": [
+[
+"\\lambda",
+"konstante Ausfallintensität"
+],
+[
+"S(t)",
+"Überlebenswahrscheinlichkeit bis t"
+]
+],
+"example": "$\\lambda=2\\%$: Ausfall im 3. Jahr $1{,}9025\\%$ Konstante Ausfallintensität λ",
+"cards": [
+"c_d67f087b10",
+"c_75a60d1b2a",
+"c_f6b1cd65fb",
+"c_6229b16d34"
+]
+},
+{
 "id": "f56d96d51",
 "unit": "fmp10",
 "area": "FMP",
@@ -1542,95 +2185,6 @@ export const FORMULAS = [
 "c_8c4fde3141",
 "c_0ab59a6035",
 "c_0bcb2b52fe"
-]
-},
-{
-"id": "f8d855e27",
-"unit": "fmp8",
-"area": "FMP",
-"name": "Digitale Option (Cash-or-nothing)",
-"tex": "c_{\\text{digital}}=Q\\,e^{-rT}N(d_2)",
-"vars": [
-[
-"Q",
-"Auszahlungsbetrag"
-],
-[
-"N(d_2)",
-"risikoneutrale Wahrscheinlichkeit $S_T>K$"
-]
-],
-"example": "$Q=100$, $r=3\\,\\%$, $T=1$, $N(d_2)=0{,}55$: Preis $=53{,}37$.",
-"cards": [
-"c_730a1efc6a"
-]
-},
-{
-"id": "f41aba3e9",
-"unit": "fmp8",
-"area": "FMP",
-"name": "Asiatische Option (arithmetischer Durchschnitt)",
-"tex": "c_{\\text{Asia}}=e^{-rT}\\,E\\!\\left[\\max(\\bar S-K,0)\\right]",
-"vars": [
-[
-"\\bar S",
-"Durchschnittskurs über die Laufzeit"
-]
-],
-"example": "Asiatische Optionen sind billiger als europäische Standardoptionen, weil die Volatilität des Durchschnitts kleiner ist.",
-"cards": [
-"c_0281f8cecd",
-"c_3368765284",
-"c_a30f0945be",
-"c_c0ca4d53f5"
-]
-},
-{
-"id": "fe57db90e",
-"unit": "fmp1",
-"area": "FMP",
-"name": "Leverage-Ratio und Eigenkapitalquote",
-"tex": "\\text{Leverage}=\\frac{\\text{Aktiva}}{\\text{Eigenkapital}},\\quad R_{EK}=\\text{Leverage}\\cdot R_{A}-(\\text{Leverage}-1)\\cdot r_D",
-"vars": [
-[
-"R_A",
-"Rendite auf Aktiva"
-],
-[
-"r_D",
-"Fremdkapitalzins"
-]
-],
-"example": "Aktiva 100, EK 5 (Leverage 20), $R_A=3\\,\\%$, $r_D=2\\,\\%$: $R_{EK}=22\\,\\%$.",
-"cards": [
-"c_1e75b38fac",
-"c_ef7f487edd",
-"c_31378d2947",
-"c_bb2c3b0476"
-]
-},
-{
-"id": "fbcd41437",
-"unit": "fmp2",
-"area": "FMP",
-"name": "Initial und Variation Margin",
-"tex": "\\text{Variation Margin}_t=Q\\,(F_t-F_{t-1})\\cdot\\text{Multiplikator}",
-"vars": [
-[
-"Q",
-"Anzahl Kontrakte"
-],
-[
-"F_t",
-"Settlement-Preis"
-]
-],
-"example": "Long 10 Kontrakte, Multiplikator 50 EUR, Future fällt von 4 000 auf 3 980: Variation Margin $=10\\cdot50\\cdot(-20)=-10\\,000$ EUR (Nachschuss).",
-"cards": [
-"c_1b92c58707",
-"c_468705959e",
-"c_a7a080fd6b",
-"c_a07d6ac0c6"
 ]
 },
 {
@@ -1706,6 +2260,34 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f63657f14",
+"unit": "vrm1",
+"area": "VRM",
+"name": "Expected Shortfall (diskret)",
+"tex": "ES_\\alpha = \\frac{1}{1-\\alpha}\\int_\\alpha^1 VaR_u\\,du",
+"vars": [
+[
+"\\alpha",
+"Konfidenzniveau"
+],
+[
+"VaR_u",
+"VaR zum Niveau u"
+],
+[
+"ES_\\alpha",
+"mittlerer Verlust jenseits des VaR"
+]
+],
+"example": "Verluste 80 (1 %), 30 (3 %): $ES_{97{,}5}=(0{,}01\\cdot80+0{,}015\\cdot30)/0{,}025=50$ Mittel der Verluste im schlechtesten $(1-\\alpha)$-Anteil",
+"cards": [
+"c_d200834419",
+"c_3c381da629",
+"c_0f9a1ba183",
+"c_55d74cb601"
+]
+},
+{
 "id": "fd9820bc7",
 "unit": "vrm2",
 "area": "VRM",
@@ -1771,6 +2353,90 @@ export const FORMULAS = [
 "c_72439ac457",
 "c_a60b9bf95d",
 "c_b4d4f53580"
+]
+},
+{
+"id": "fee39b6d4",
+"unit": "vrm2",
+"area": "VRM",
+"name": "Komponenten-VaR",
+"tex": "CVaR_i=w_i\\,\\frac{\\partial VaR}{\\partial w_i}=z\\,\\frac{w_i(\\Sigma w)_i}{\\sigma_P}",
+"vars": [
+[
+"w_i",
+"Gewicht bzw. Exposure der Position"
+],
+[
+"\\Sigma",
+"Kovarianzmatrix"
+],
+[
+"\\sigma_P",
+"Portfoliovolatilität"
+]
+],
+"example": "Wie oben: $CVaR_1=0{,}517$ Mio. (Gesamt 1,320) $\\sum_i CVaR_i=VaR_P$",
+"cards": [
+"c_18c41614d5",
+"c_3d00152e15",
+"c_899fbd1130",
+"c_8f2e1f0c5b"
+]
+},
+{
+"id": "f29a3a8da",
+"unit": "vrm2",
+"area": "VRM",
+"name": "Lognormaler VaR",
+"tex": "VaR=V\\,(1-e^{\\mu-z\\sigma})",
+"vars": [
+[
+"\\mu,\\sigma",
+"Erwartung und Volatilität der stetigen Rendite"
+],
+[
+"z",
+"Quantil der Normalverteilung"
+],
+[
+"V",
+"Positionswert"
+]
+],
+"example": "V 100, $\\mu=6\\%$, $\\sigma=25\\%$, 99 %: $VaR=40{,}642$ Verlust kann V nie übersteigen",
+"cards": [
+"c_18c41614d5",
+"c_3d00152e15",
+"c_899fbd1130",
+"c_8f2e1f0c5b"
+]
+},
+{
+"id": "ff988290c",
+"unit": "vrm2",
+"area": "VRM",
+"name": "Kupiec-POF-Test",
+"tex": "LR=-2\\ln\\!\\big[(1-p)^{T-x}p^x\\big]+2\\ln\\!\\big[(1-\\tfrac xT)^{T-x}(\\tfrac xT)^x\\big]",
+"vars": [
+[
+"x",
+"beobachtete Ausnahmen"
+],
+[
+"T",
+"Beobachtungstage"
+],
+[
+"p",
+"erwartete Ausnahmequote = 1 − Konfidenz"
+]
+],
+"example": "250 Tage, 7 Überschreitungen: $LR=5{,}497$ χ²(1); kritisch 3,84 (95 %)",
+"cards": [
+"c_ba750735ae",
+"c_1d93b6ce94",
+"c_2023be9277",
+"c_8dcd779ac8"
 ]
 },
 {
@@ -1914,6 +2580,62 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f0e437558",
+"unit": "vrm4",
+"area": "VRM",
+"name": "Rendite bis Fälligkeit (YTM)",
+"tex": "P=\\sum_{t}\\frac{CF_t}{(1+y/m)^{mt}}",
+"vars": [
+[
+"y",
+"Rendite bis Fälligkeit"
+],
+[
+"m",
+"Zinszahlungen je Jahr"
+],
+[
+"CF_t",
+"Zahlung zum Zeitpunkt t"
+]
+],
+"example": "6 % halbjährlich, 2 Jahre, Kurs 98: $y=7{,}090\\%$ Iterativ lösen; unterstellt Wiederanlage zu y",
+"cards": [
+"c_b112a139d2",
+"c_c0bc097633",
+"c_04ddc6e3bf",
+"c_e4a0b1f714"
+]
+},
+{
+"id": "fe29826a6",
+"unit": "vrm4",
+"area": "VRM",
+"name": "Par-Rendite",
+"tex": "c_{\\text{par}}=m\\,\\frac{1-D_n}{\\sum_{i} D_i}",
+"vars": [
+[
+"D_i",
+"Diskontfaktoren"
+],
+[
+"m",
+"Kupons je Jahr"
+],
+[
+"c_{\\text{par}}",
+"Kupon, der den Kurs auf 100 setzt"
+]
+],
+"example": "Diskontfaktoren aus Zerozinsen 3; 3,2; 3,4; 3,5 % (jährl.): Par-Kupon $3{,}464\\%$ Kupon, bei dem der Kurs 100 ist",
+"cards": [
+"c_51fda4c9e7",
+"c_26742a8f51",
+"c_986de174ae",
+"c_bfb717a13a"
+]
+},
+{
 "id": "f8761f654",
 "unit": "vrm5",
 "area": "VRM",
@@ -2018,6 +2740,78 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "fd678eee2",
+"unit": "vrm5",
+"area": "VRM",
+"name": "Konvexität",
+"tex": "C=\\frac{1}{P}\\frac{\\partial^2P}{\\partial y^2}\\approx\\frac{P_++P_--2P_0}{P_0\\,(\\Delta y)^2}",
+"vars": [
+[
+"P_+, P_-",
+"Kurse nach Zinsanstieg/-rückgang um Δy"
+],
+[
+"P_0",
+"Ausgangskurs"
+]
+],
+"example": "Zerobond 10 J., jährlich, $y=5\\%$: $C=99{,}773$ Positive Konvexität: Kurs steigt stärker als er fällt",
+"cards": [
+"c_1cb6de196a",
+"c_52d4070834",
+"c_bc5404217b",
+"c_932093737a"
+]
+},
+{
+"id": "fde25cf91",
+"unit": "vrm5",
+"area": "VRM",
+"name": "DV01-Hedge",
+"tex": "N_H=N_A\\,\\frac{DV01_A}{DV01_H}",
+"vars": [
+[
+"N_A, N_H",
+"Nominal der Position und des Hedges"
+],
+[
+"DV01",
+"Wertänderung je Basispunkt"
+]
+],
+"example": "10 Mio. mit DV01 0,0731, Hedge DV01 0,0452: $16{,}173$ Mio. verkaufen Hedge-Nominal (gegenläufig)",
+"cards": [
+"c_32749f1812",
+"c_6c44d44758",
+"c_b17ff807c1",
+"c_dcb85d5876"
+]
+},
+{
+"id": "f244f173b",
+"unit": "vrm5",
+"area": "VRM",
+"name": "Effektive Duration",
+"tex": "D_{\\text{eff}}=\\frac{P_--P_+}{2\\,P_0\\,\\Delta y}",
+"vars": [
+[
+"P_+, P_-",
+"Kurse bei Parallelverschiebung ±Δy (mit Optionsverhalten)"
+],
+[
+"P_0",
+"Ausgangskurs"
+]
+],
+"example": "$P_-=101{,}8$, $P_+=98{,}4$, $P_0=100$, $\\Delta y=50$ bp: $D_{eff}=3{,}40$ Für Anleihen mit Optionen (kündbar, MBS)",
+"cards": [
+"c_0b9f7f7516",
+"c_bc5404217b",
+"c_dffe543623",
+"c_1574c0208f"
+]
+},
+{
 "id": "f0b6c25b0",
 "unit": "vrm6",
 "area": "VRM",
@@ -2059,6 +2853,34 @@ export const FORMULAS = [
 "c_12e98e561c",
 "c_5d2f3e3e0f",
 "c_e7fa122341"
+]
+},
+{
+"id": "f0be8e8d2",
+"unit": "vrm6",
+"area": "VRM",
+"name": "CRR-Binomialparameter",
+"tex": "u=e^{\\sigma\\sqrt{\\Delta t}},\\ d=\\frac1u,\\ p=\\frac{e^{(r-q)\\Delta t}-d}{u-d}",
+"vars": [
+[
+"u, d",
+"Auf- und Abwärtsfaktor"
+],
+[
+"p",
+"risikoneutrale Wahrscheinlichkeit"
+],
+[
+"\\Delta t",
+"Länge eines Schritts"
+]
+],
+"example": "$\\sigma=30\\%$, $\\Delta t=0{,}5$, $r=4\\%$: $u=1{,}2363$, $p=0{,}4944$ Risikoneutrale Bewertung: Erwartungswert unter p, diskontiert mit r",
+"cards": [
+"c_04ddc6e3bf",
+"c_0af173c97e",
+"c_12e98e561c",
+"c_5d2f3e3e0f"
 ]
 },
 {
@@ -2214,6 +3036,34 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f6fc47bdc",
+"unit": "vrm8",
+"area": "VRM",
+"name": "Gamma- und Delta-Neutralität",
+"tex": "n_O=-\\frac{\\Gamma_P}{\\Gamma_O},\\quad n_S=-(\\Delta_P+n_O\\Delta_O)",
+"vars": [
+[
+"\\Gamma_P, \\Delta_P",
+"Gamma und Delta des Portfolios"
+],
+[
+"\\Gamma_O, \\Delta_O",
+"Gamma und Delta der Hedge-Option"
+],
+[
+"n_O, n_S",
+"Stückzahl Optionen, Basiswert"
+]
+],
+"example": "$\\Gamma_P=-1.500$, $\\Delta_P=-300$, Option $\\Gamma=0{,}02$, $\\Delta=0{,}5$: $n_S=−37.200$ Aktien Erst Gamma mit Optionen, dann Delta mit dem Basiswert",
+"cards": [
+"c_72439ac457",
+"c_a60b9bf95d",
+"c_b4d4f53580",
+"c_c700ec97ca"
+]
+},
+{
 "id": "f28f041ed",
 "unit": "vrm9",
 "area": "VRM",
@@ -2249,6 +3099,57 @@ export const FORMULAS = [
 "cards": [
 "c_c03d9f50e9",
 "c_d3e6f346a1"
+]
+},
+{
+"id": "fe89ddce7",
+"unit": "vrm9",
+"area": "VRM",
+"name": "Mehrperiodige Migration",
+"tex": "P^{(n)}=P^n,\\quad PD_2(i)=\\sum_k P_{ik}P_{kD}",
+"vars": [
+[
+"P",
+"Einjahres-Migrationsmatrix"
+],
+[
+"P_{kD}",
+"Ausfallwahrscheinlichkeit aus Rating k"
+]
+],
+"example": "A→A 0,90, A→B 0,08, A→D 0,02; B→A 0,05, B→B 0,85, B→D 0,10: $PD_2(A)=0{,}9\\cdot0{,}02+0{,}08\\cdot0{,}10+0{,}02=4{,}6\\%$ Ausfallwahrscheinlichkeit über n Jahre aus der Einjahres-Migrationsmatrix (Ausfall absorbierend)",
+"cards": [
+"c_a89ac67e98",
+"c_c03d9f50e9",
+"c_d3e6f346a1",
+"c_e81c7b3766"
+]
+},
+{
+"id": "f59a9ab13",
+"unit": "vrm9",
+"area": "VRM",
+"name": "Implizite PD einer Staatsanleihe",
+"tex": "PD=\\frac{1-(1+r_f)/(1+y)}{1-R}",
+"vars": [
+[
+"y",
+"Rendite der Staatsanleihe"
+],
+[
+"r_f",
+"risikofreier Zins"
+],
+[
+"R",
+"Erlösquote"
+]
+],
+"example": "$y=8\\%$, $r_f=3\\%$, R 40 %: $PD=7{,}72\\%$ Einperiodig, risikoneutral",
+"cards": [
+"c_413ba6d410",
+"c_5c4612cd98",
+"c_b1ef1d6d36"
 ]
 },
 {
@@ -2323,6 +3224,30 @@ export const FORMULAS = [
 ]
 },
 {
+"id": "f2ddac0ac",
+"unit": "vrm10",
+"area": "VRM",
+"name": "UL eines Zwei-Kredit-Portfolios",
+"tex": "UL_P=\\sqrt{UL_1^2+UL_2^2+2\\rho\\,UL_1UL_2}",
+"vars": [
+[
+"UL_i",
+"unerwarteter Verlust der Einzelkredite"
+],
+[
+"\\rho",
+"Korrelation der Verluste"
+]
+],
+"example": "$UL_1=0{,}5$, $UL_2=0{,}8$, ρ 0,2: $UL_P=1{,}0247$ ρ: Korrelation der Verluste",
+"cards": [
+"c_3d83327a59",
+"c_5ff03d47b3",
+"c_605469d95b",
+"c_d1de76b6c1"
+]
+},
+{
 "id": "f6fe2984f",
 "unit": "vrm11",
 "area": "VRM",
@@ -2364,6 +3289,32 @@ export const FORMULAS = [
 "c_2b97424e54",
 "c_cd3409be26",
 "c_9e7eb378c0"
+]
+},
+{
+"id": "ff3e94df5",
+"unit": "vrm11",
+"area": "VRM",
+"name": "Internal Loss Multiplier",
+"tex": "ILM=\\ln\\!\\left(e-1+\\left(\\frac{LC}{BIC}\\right)^{0{,}8}\\right),\\quad LC=15\\cdot\\bar L",
+"vars": [
+[
+"BIC",
+"Business Indicator Component"
+],
+[
+"\\bar L",
+"durchschnittlicher Jahresverlust (10 Jahre)"
+],
+[
+"LC",
+"Loss Component"
+]
+],
+"example": "LC 6, BIC 5,37: $ILM=1{,}0336$ ORC = BIC · ILM (ab Bucket 2); $\\bar L$ durchschnittlicher Jahresverlust (10 Jahre)",
+"cards": [
+"c_e177b2da33",
+"c_fb81ac4d18"
 ]
 },
 {
