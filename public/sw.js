@@ -1,12 +1,10 @@
 // Automatisch erzeugt (tools/gen_sw.py) – Offline-Cache der FRM-Lern-App
-const CACHE = 'frm-lern-app-17204a9b5ada';
+const CACHE = 'frm-lern-app-929e4f418934';
 const ASSETS = [
   "./",
   "./css/app.css",
-  "./icons/apple-touch-icon.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
+  "./icons/icon-maskable.svg",
+  "./icons/icon.svg",
   "./index.html",
   "./js/app.js",
   "./js/curriculum.js",
