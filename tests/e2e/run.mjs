@@ -95,15 +95,17 @@ try {
 
     // Karteikarten
     await page.click('#tabbar a[href="#/karten"]');
-    await page.waitForSelector('[data-action="show-back"]');
+    await page.waitForSelector('[data-action="commit"]');
+    check('Karte: Vorab-Festlegung vor dem Aufdecken (Antwort noch verborgen)', (await page.locator('.flash .back').count()) === 0 && (await page.locator('[data-action="commit"]').count()) === 3);
     await shot(page, '03-karteikarte-frage-mobil.png');
-    await page.click('[data-action="show-back"]');
+    await page.click('[data-action="commit"][data-c="u"]');
     await page.waitForSelector('.rate');
     check('Rückseite und 4 Bewertungsknöpfe mit Intervallen', (await page.locator('.rate button').count()) === 4 && (await page.locator('.rate small').first().textContent()).includes('min'));
     await shot(page, '04-karteikarte-antwort-mobil.png');
     await page.click('.rate .r3');
     await page.waitForTimeout(150);
     check('Bewertung speichert SRS-Zustand', await page.evaluate(() => Object.keys(window.__frm.state.reviews).length === 1 && window.__frm.state.reviewLog.length === 1));
+    check('Vorab-Sicherheit der Karte gespeichert', await page.evaluate(() => window.__frm.state.reviewLog[0].cf === 'u'));
     // Tastatur
     await page.keyboard.press(' ');
     await page.keyboard.press('4');
@@ -137,14 +139,44 @@ try {
     await page.click('[data-action="start-quiz"]');
     await page.waitForSelector('.opt');
     await page.locator('.opt').first().click();
+    check('Quiz: ohne Sicherheitsangabe keine Auflösung', (await page.locator('.expl').count()) === 0);
+    await page.click('[data-action="qconf"][data-c="s"]');
+    await page.locator('.opt').first().click();
     await page.waitForSelector('.expl');
     check('Quiz zeigt Feedback und Erklärung', await page.isVisible('.expl') && (await page.locator('.opt.correct').count()) === 1);
     await shot(page, '05-quiz-feedback-mobil.png');
-    for (let i = 0; i < 4; i++) { await page.click('[data-action="next-q"]'); await page.locator('.opt').nth(i % 4).click(); }
+    for (let i = 0; i < 4; i++) { await page.click('[data-action="next-q"]'); await page.click(`[data-action="qconf"][data-c="${['s', 'u', 'g', 'u'][i]}"]`); await page.locator('.opt').nth(i % 4).click(); }
     await page.click('[data-action="next-q"]');
     await page.waitForSelector('text=von 5 richtig');
     check('Quiz-Auswertung nach 5 Fragen', true);
     check('Antworten protokolliert', await page.evaluate(() => window.__frm.state.attempts.length === 5));
+    check('Sicherheit je Antwort protokolliert', await page.evaluate(() => window.__frm.state.attempts.every((a) => ['s', 'u', 'g'].includes(a.conf))));
+
+    // Interleaving: gemischtes Quiz, Themen wechseln durchgehend
+    await page.goto(BASE + '#/quiz');
+    await page.waitForSelector('#qh-inter');
+    await page.locator('#qh-inter').check();
+    await page.click('[data-action="qh-count"][data-n="20"]');
+    await page.click('[data-action="start-inter"]');
+    await page.waitForSelector('.opt');
+    check('Gemischtes Quiz startet', await page.isVisible('.q-text'));
+    await shot(page, '17-quiz-gemischt-mobil.png');
+    await page.goto(BASE + '#/quiz');
+    await page.waitForSelector('.section');
+    check('Kalibrierung: Tabelle sichtbar', (await page.locator('text=Kalibrierung').count()) > 0);
+    const wrongToday = await page.evaluate(() => window.__frm.state.attempts.some((a) => !a.ok));
+    check('Schlafwiederholung erscheint genau dann, wenn heute Fehler vorliegen', ((await page.locator('[data-action="sleep-q"]').count()) > 0) === wrongToday);
+    await page.locator('text=Kalibrierung').first().scrollIntoViewIfNeeded();
+    await shot(page, '18-kalibrierung-mobil.png');
+    await page.goto(BASE + '#/lernen');
+    await page.waitForSelector('text=Abrufen statt Wiederlesen');
+    check('Infoseite Lernmethoden mit Quellen', (await page.locator('li:has-text("Roediger")').count()) === 1);
+    await shot(page, '19-lernmethoden-mobil.png');
+    await page.goto(BASE + '#/part2');
+    await page.waitForSelector('details.p2');
+    check('Part-2-Vorschau zeigt Karten', (await page.locator('details.p2').count()) >= 45);
+    await page.locator('details.p2').first().click();
+    await shot(page, '16-part2-vorschau-mobil.png');
 
     // Mock
     await page.goto(BASE + '#/quiz');
@@ -220,8 +252,8 @@ try {
     check('Dark Mode aktiv bei System-Dunkel', await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
     await shot(page, '10-uebersicht-mobil-dunkel.png');
     await page.goto(BASE + '#/karten');
-    await page.waitForSelector('[data-action="show-back"]');
-    await page.click('[data-action="show-back"]');
+    await page.waitForSelector('[data-action="commit"]');
+    await page.click('[data-action="commit"][data-c="s"]');
     await shot(page, '11-karteikarte-mobil-dunkel.png');
     await ctx.close();
   }
