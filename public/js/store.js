@@ -17,6 +17,7 @@ export function defaultState(today = localISODate()) {
       newPerDay: 15,
       theme: 'auto',
       mockSize: 50,
+      predict: true,
     },
     done: {},
     reviews: {},

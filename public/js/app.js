@@ -1,12 +1,14 @@
 import { AREAS, UNITS, AREA_BY_ID, UNIT_BY_ID, EXAM_INFO } from './curriculum.js';
 import { CARDS, QUESTIONS } from './data/content.js';
+import { PART2_CARDS, PART2_SECTIONS } from './data/part2.js';
+import * as learn from './learning.js';
 import * as srs from './srs.js';
 import { generatePlan, areaProgress, localISODate, parseDate, addDays } from './plan.js';
 import { weightedAccuracy, streak, weakestTopics, accuracyBy, allocateByWeight, shuffle } from './stats.js';
 import * as store from './store.js';
 import { renderRich, escapeHtml as esc } from './richtext.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const R = (s) => renderRich(s, window.katex);
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = () => $('#main');
@@ -32,6 +34,9 @@ function toast(msg) {
   t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
   setTimeout(() => t.remove(), 2400);
 }
+
+const predictOn = () => S.settings.predict !== false;
+const calItems = () => [...S.attempts, ...S.reviewLog.filter((x) => x.cf).map((x) => ({ conf: x.cf, ok: x.r > 1 }))];
 
 function allCards() {
   const out = [];
@@ -107,6 +112,8 @@ const ROUTES = {
   'quiz/session': ['quiz', viewQuizSession],
   mock: ['quiz', viewMock],
   einstellungen: ['einstellungen', viewSettings],
+  part2: ['einstellungen', viewPart2],
+  lernen: ['einstellungen', viewLernen],
 };
 
 function route() {
@@ -167,6 +174,8 @@ function viewHome() {
   </section>
 
   ${t.status === 'behind' ? `<div class="alert warn section"><div>⚠︎</div><div><strong>Du liegst ${num(t.behindHours)} Stunden hinter dem Plan.</strong> Der Plan verteilt den Rest jetzt neu: ${t.overloaded ? `nötig sind ca. <strong>${num(t.requiredWeeklyHours)} h/Woche</strong> statt ${num(S.settings.weeklyHours)} h, damit Wiederholung und Mocks bleiben.${t.requiredWeeklyHours > S.settings.weeklyHours * 1.5 ? ' Erwäge mehr Wochenstunden oder einen späteren Termin (August/November).' : ''}` : 'Mit deinen Wochenstunden passt es noch.'} <a href="#/plan">Zum Plan</a></div></div>` : ''}
+
+  ${sleepCard()}
 
   <div class="grid g4 section">
     <div class="card stat"><div class="label">Stoff erledigt</div><div class="value">${num(t.doneHours)} h</div>
@@ -261,7 +270,8 @@ function viewReview() {
   if (!view.review) {
     const filter = view.areaFilter ? (c) => c.area === view.areaFilter : null;
     const q = dueInfo(filter);
-    view.review = { queue: q.queue.map((c) => c.id), idx: 0, showBack: false, done: 0, again: 0 };
+    const pre = view.preQueue; view.preQueue = null;
+    view.review = { queue: pre || q.queue.map((c) => c.id), idx: 0, showBack: false, done: 0, again: 0, conf: null, sleep: !!pre };
   }
   const r = view.review;
   const cards = Object.fromEntries(allCards().map((c) => [c.id, c]));
@@ -269,7 +279,7 @@ function viewReview() {
   const counts = dueInfo(view.areaFilter ? (c) => c.area === view.areaFilter : null);
   const stats = srs.deckStats(allCards(), S.reviews, now());
   const seg = `<div class="seg" role="tablist">${[['', 'Alle'], ...AREAS.map((a) => [a.id, a.id])].map(([id, l]) => `<button class="${(view.areaFilter || '') === id ? 'on' : ''}" data-action="card-filter" data-area="${id}">${l}</button>`).join('')}</div>`;
-  const head = `<div class="topbar"><h1>Karteikarten</h1><a class="btn sm" href="#/karten/verwalten">Verwalten</a></div>
+  const head = `<div class="topbar"><h1>Karteikarten</h1><div class="row"><a class="btn sm ghost" href="#/part2">Part 2 Vorschau</a><a class="btn sm" href="#/karten/verwalten">Verwalten</a></div></div>
     <div class="row between" style="margin-bottom:12px">${seg}<span class="small muted">${counts.due.length} fällig · ${counts.fresh.length} neu</span></div>`;
   const card = cards[r.queue[r.idx]];
   if (!card) {
@@ -287,10 +297,15 @@ function viewReview() {
     <section class="card flash" aria-live="polite">
       <div class="front">${R(card.front)}</div>
       ${r.showBack ? `<div class="back">${R(card.back)}</div>` : ''}
+      ${r.showBack && r.conf ? `<div class="tiny muted" style="margin-top:8px">Deine Einschätzung vorab: <strong>${learn.CONF_BY_ID[r.conf].label}</strong></div>` : ''}
     </section>
     ${r.showBack
       ? `<div class="rate">${[[1, 'Nochmal'], [2, 'Schwer'], [3, 'Gut'], [4, 'Leicht']].map(([k, l]) => `<button class="r${k}" data-action="rate" data-r="${k}">${l}<small>${srs.formatInterval(prev[k])}</small></button>`).join('')}</div>
          <p class="tiny muted" style="text-align:center">Tastatur: <span class="kbd">1</span>–<span class="kbd">4</span></p>`
+      : predictOn() && !r.conf
+      ? `<section class="card commit"><p class="small" style="margin:0 0 10px"><strong>Erst abrufen, dann aufdecken.</strong> Überlege dir die Antwort (am besten laut oder auf Papier) und lege fest, wie sicher du bist.</p>
+         <div class="conf-row">${learn.CONF.map((c) => `<button class="btn conf-${c.id}" data-action="commit" data-c="${c.id}">${c.label}<small class="kbd">${c.id}</small></button>`).join('')}</div>
+         <button class="btn sm ghost" style="margin-top:8px" data-action="show-back">Überspringen</button></section>`
       : `<button class="btn primary block" style="margin-top:14px;min-height:54px" data-action="show-back">Antwort zeigen <span class="kbd" style="color:#fff;border-color:rgba(255,255,255,.5)">Leertaste</span></button>`}`;
 }
 
@@ -303,13 +318,14 @@ function rateCard(rating) {
   if (prev.state === 'new') { newSeenToday(); S.newSeen.count++; }
   const next = srs.schedule(prev, rating, now());
   S.reviews[id] = next;
-  S.reviewLog.push({ c: id, t: card.topic, a: card.area, r: rating, ts: now() });
+  S.reviewLog.push({ c: id, t: card.topic, a: card.area, r: rating, ts: now(), ...(r.conf ? { cf: r.conf } : {}) });
   store.bumpActivity(S, 'cards');
   r.done++;
   if (rating === 1) r.again++;
   if (next.state !== 'review' && next.due - now() < 20 * 60 * 1000) r.queue.push(id);
   r.idx++;
   r.showBack = false;
+  r.conf = null;
   persist();
   rerender();
 }
@@ -386,7 +402,8 @@ function viewQuizHome() {
       <div class="field"><label for="qh-topic">Thema</label><select id="qh-topic"><option value="">Alle Themen${qh.area ? ' des Bereichs' : ''}</option>${topics.map((u) => `<option value="${u.id}" ${qh.topic === u.id ? 'selected' : ''}>${esc(u.title)} (${qCount((q) => q.topic === u.id)})</option>`).join('')}</select></div>
       <div class="field"><label>Anzahl</label><div class="seg">${[5, 10, 20, 0].map((n) => `<button class="${qh.count === n ? 'on' : ''}" data-action="qh-count" data-n="${n}">${n || 'Alle'}</button>`).join('')}</div></div>
       <label class="switch"><span>Ungesehene & falsch beantwortete zuerst</span><input type="checkbox" id="qh-weak" ${qh.weakFirst ? 'checked' : ''}></label>
-      <button class="btn primary block" data-action="start-quiz" ${avail ? '' : 'disabled'}>Quiz starten (${qh.count ? Math.min(qh.count, avail) : avail} Fragen)</button>
+      <label class="switch"><span>Themen mischen <span class="tiny muted">(Interleaving: aufeinanderfolgende Fragen aus verschiedenen Themen)</span></span><input type="checkbox" id="qh-inter" ${qh.interleave ? 'checked' : ''}></label>
+      <button class="btn primary block" data-action="${qh.interleave ? 'start-inter' : 'start-quiz'}" ${avail ? '' : 'disabled'}>${qh.interleave ? 'Gemischtes Quiz starten' : 'Quiz starten'} (${qh.count ? Math.min(qh.count, avail) : avail} Fragen)</button>
     </section>
     <section class="card stack">
       <h2>Mock-Prüfung</h2>
@@ -397,6 +414,8 @@ function viewQuizHome() {
       ${mocks.length ? `<table><thead><tr><th>Datum</th><th class="num">Fragen</th><th class="num">Ergebnis</th><th class="num">Zeit</th></tr></thead><tbody>${mocks.map((m) => `<tr><td>${new Date(m.ts).toLocaleDateString('de-DE')}</td><td class="num">${m.n}</td><td class="num"><strong>${pct(m.correct / m.n)}</strong></td><td class="num">${Math.round(m.durationSec / 60)} min</td></tr>`).join('')}</tbody></table>` : ''}
     </section>
   </div>
+  ${sleepCard()}
+  ${calibrationCard()}
   <section class="card section">
     <h2>Trefferquote je Thema</h2>
     ${S.attempts.length ? AREAS.map((a) => `<h3 class="row" style="gap:8px;margin-top:14px">${areaDot(a.id)} ${esc(a.name)} <span class="small muted">${byArea[a.id] ? pct(byArea[a.id].acc) + ` · ${byArea[a.id].n} Antworten` : '–'}</span></h3>
@@ -405,8 +424,26 @@ function viewQuizHome() {
   </section>`;
 }
 
-function pickQuestions({ area, topic, count, weakFirst }) {
-  let pool = QUESTIONS.filter((q) => (!area || q.area === area) && (!topic || q.topic === topic));
+function sleepCard() {
+  const m = learn.todaysMisses(S.attempts, S.reviewLog, today());
+  const n = m.questions.length + m.cards.length;
+  if (!n) return learn.isEvening() && (S.attempts.length || S.reviewLog.length) ? `<section class="card section"><h2>🌙 Schlafwiederholung</h2><p class="small muted" style="margin:0">Heute gibt es keine offenen Fehler, die du vor dem Schlafen noch einmal ansehen müsstest.</p></section>` : '';
+  return `<section class="card section stack"><h2>🌙 Schlafwiederholung <span class="chip">${n} heute falsch</span></h2>
+    <p class="small muted" style="margin:0">Kurz vor dem Schlafen noch einmal nur das ansehen, was heute nicht saß – maximal 10 Fragen und 10 Karten, etwa 5–10 Minuten. ${learn.isEvening() ? '' : 'Am besten am Abend.'} <a href="#/lernen">Warum?</a></p>
+    <div class="row">${m.questions.length ? `<button class="btn primary" data-action="sleep-q">${m.questions.length} Fragen</button>` : ''}${m.cards.length ? `<button class="btn ${m.questions.length ? '' : 'primary'}" data-action="sleep-c">${m.cards.length} Karten</button>` : ''}</div></section>`;
+}
+
+function calibrationCard() {
+  const c = learn.calibration(calItems());
+  const verdict = { overconfident: 'Tendenz zur Selbstüberschätzung: bei „Sicher“ liegst du deutlich unter 90 %. Prüfe bei diesen Fragen die Herleitung, nicht nur das Ergebnis.', underconfident: 'Du unterschätzt dich eher: „Geraten“ trifft öfter, als du denkst. Das ist ein gutes Zeichen.', calibrated: 'Deine Einschätzung passt gut zu deinen Ergebnissen.' }[c.verdict] || 'Noch zu wenig Daten (ab ca. 15 Einschätzungen mit Auswertung).';
+  return `<section class="card section stack"><h2>Kalibrierung <a class="btn sm ghost" href="#/lernen">Lernmethoden</a></h2>
+    <p class="small muted" style="margin:0">Vergleich deiner Vorab-Einschätzung mit dem Ergebnis (Quiz und Karten). Richtwerte: Sicher ≈ 90 %, Unsicher ≈ 60 %, Geraten ≈ 30 %.</p>
+    ${c.total ? `<table><thead><tr><th>Einschätzung</th><th class="num">Anzahl</th><th class="num">Treffer (Soll)</th><th class="num">Abstand</th></tr></thead><tbody>${c.rows.map((r) => `<tr><td>${r.label}</td><td class="num">${r.n}</td><td class="num">${r.n ? pct(r.acc) : '–'} <span class="tiny muted" style="white-space:nowrap">(${Math.round(r.expected * 100)} %)</span></td><td class="num">${r.n ? (r.gap >= 0 ? '+' : '−') + Math.abs(Math.round(r.gap * 100)) + ' Pkt.' : '–'}</td></tr>`).join('')}</tbody></table>` : ''}
+    <div class="small">${verdict}</div></section>`;
+}
+
+function pickQuestions({ area, topic, count, weakFirst, interleave }) {
+  let pool = QUESTIONS.filter((q) => (!area || q.area === area) && (!topic || q.topic === topic || interleave));
   pool = shuffle(pool);
   if (weakFirst) {
     const last = {};
@@ -414,11 +451,12 @@ function pickQuestions({ area, topic, count, weakFirst }) {
     const score = (q) => (last[q.id] === undefined ? 0 : last[q.id] === false ? 1 : 2);
     pool.sort((a, b) => score(a) - score(b));
   }
+  if (interleave) { const n = count || 12; return learn.interleave(pool.slice(0, n * 3)).slice(0, n); }
   return count ? pool.slice(0, count) : pool;
 }
 
-function startQuiz(qs) {
-  view.quiz = { qs: qs.map((q) => q.id), idx: 0, answers: {}, order: Object.fromEntries(qs.map((q) => [q.id, shuffle([0, 1, 2, 3])])) };
+function startQuiz(qs, mode = 'quiz') {
+  view.quiz = { mode, conf: {}, qs: qs.map((q) => q.id), idx: 0, answers: {}, order: Object.fromEntries(qs.map((q) => [q.id, shuffle([0, 1, 2, 3])])) };
   go('#/quiz/session');
 }
 
@@ -444,7 +482,9 @@ function viewQuizSession() {
   <div class="bar" style="margin-bottom:14px"><i style="width:${(z.idx / z.qs.length) * 100}%"></i></div>
   <section class="card">
     <div class="q-text">${R(q.q)}</div>
+    ${!reveal && predictOn() ? `<div class="commit"><p class="small" style="margin:12px 0 8px"><strong>Erst festlegen:</strong> Wie sicher bist du, bevor du antwortest?</p><div class="conf-row">${learn.CONF.map((c) => `<button class="btn conf-${c.id} ${z.conf[q.id] === c.id ? 'on' : ''}" data-action="qconf" data-c="${c.id}" aria-pressed="${z.conf[q.id] === c.id}">${c.label}<small class="kbd">${c.id}</small></button>`).join('')}</div></div>` : ''}
     ${optionButtons(q, z.order[q.id], chosen, reveal, 'answer')}
+    ${reveal && z.conf[q.id] ? `<p class="tiny muted" style="margin:10px 0 0">Vorab: <strong>${learn.CONF_BY_ID[z.conf[q.id]].label}</strong>${z.conf[q.id] === 's' && chosen !== q.answer ? ' – sicher, aber falsch: gerade solche Fehler prägen sich beim Nacharbeiten besonders gut ein.' : z.conf[q.id] === 'g' && chosen === q.answer ? ' – Glückstreffer? Zur Sicherheit später nochmal üben.' : ''}</p>` : ''}
     ${reveal ? `<div class="expl"><strong>${chosen === q.answer ? '✓ Richtig.' : '✗ Leider falsch.'}</strong> ${R(q.explanation)}</div>
       <button class="btn primary block" style="margin-top:14px" data-action="next-q">${z.idx + 1 < z.qs.length ? 'Weiter' : 'Auswertung'} <span class="kbd" style="color:#fff;border-color:rgba(255,255,255,.5)">Enter</span></button>` : '<p class="tiny muted" style="margin:12px 0 0">Tastatur: <span class="kbd">A</span>–<span class="kbd">D</span> oder <span class="kbd">1</span>–<span class="kbd">4</span></p>'}
   </section>`;
@@ -568,6 +608,11 @@ function viewSettings() {
     <label class="switch"><span><strong>Fixed-Income-Vorwissen anrechnen</strong><br><span class="tiny muted">Zinsen, Swaps, Bond-Pricing, Duration, MBS: 60 % der Standardzeit</span></span><input type="checkbox" data-setting="fiDiscount" ${S.settings.fiDiscount ? 'checked' : ''}></label>
   </section>
   <section class="card stack section">
+    <h2>Lernmethoden</h2>
+    <label class="switch"><span><strong>Erst festlegen, dann aufdecken</strong><br><span class="tiny muted">Vor Antwort bzw. Rückseite die eigene Sicherheit angeben (Grundlage der Kalibrierung)</span></span><input type="checkbox" data-setting="predict" ${predictOn() ? 'checked' : ''}></label>
+    <div class="row"><a class="btn" href="#/lernen">Lernmethoden & Quellen</a><a class="btn" href="#/part2">Part 2 Vorschau: Marktrisiko</a></div>
+  </section>
+  <section class="card stack section">
     <h2>Darstellung</h2>
     <div class="seg">${[['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => `<button class="${S.settings.theme === k ? 'on' : ''}" data-action="theme" data-theme="${k}">${l}</button>`).join('')}</div>
   </section>
@@ -589,6 +634,45 @@ function viewSettings() {
   </section>`;
 }
 
+// ---------- Part 2 Vorschau ----------
+function viewPart2() {
+  const sec = view.p2sec || '';
+  const list = PART2_CARDS.filter((c) => !sec || c.section === sec);
+  return `<div class="topbar"><h1>Part 2 Vorschau: Marktrisiko</h1><span class="chip">${PART2_CARDS.length} Karten</span></div>
+  <p class="small muted">Ein Blick über Part 1 hinaus: VaR/ES, Backtesting, Zinsstrukturmodelle und FRTB. Nicht prüfungsrelevant für Mai 2027 und nicht im Wiederholungsplan; zum Selbsttest: Frage lesen, Antwort überlegen, dann aufklappen. Eigene Formulierungen, keine GARP-Texte.</p>
+  <div class="seg" style="margin-bottom:12px">${[['', 'Alle'], ...PART2_SECTIONS.map((s) => [s.id, s.title])].map(([id, l]) => `<button class="${sec === id ? 'on' : ''}" data-action="p2-sec" data-sec="${id}">${l}</button>`).join('')}</div>
+  <div class="stack">${list.map((c) => `<details class="card p2"><summary><span class="chip">${esc(PART2_SECTIONS.find((s) => s.id === c.section).title)}</span> ${R(c.front)}</summary><div class="back" style="margin-top:10px">${R(c.back)}</div></details>`).join('')}</div>`;
+}
+
+// ---------- Lernmethoden ----------
+function viewLernen() {
+  const cite = (t) => `<li class="small">${t}</li>`;
+  return `<div class="topbar"><h1>Lernmethoden</h1><a class="btn sm" href="#/einstellungen">Zurück</a></div>
+  <p class="small muted">Die App nutzt nur Verfahren, für die es belastbare Forschung gibt. Die Effekte sind real, aber nicht magisch: Sie hängen von Material, Vorwissen und Konsequenz ab, und die meisten Studien laufen mit Studierenden unter Laborbedingungen.</p>
+  <section class="card stack"><h2>1. Abrufen statt Wiederlesen</h2>
+    <p class="small" style="margin:0">Sich an etwas aktiv zu erinnern, festigt es stärker als erneutes Lesen. Deshalb beginnt jede Karte mit der eigenen Antwort, bevor die Rückseite erscheint, und im Quiz legst du dich vorab fest.</p>
+    <ul>${cite('Roediger & Karpicke (2006): Test-enhanced learning. <em>Psychological Science</em> 17(3), 249–255.')}${cite('Karpicke & Blunt (2011): Retrieval practice produces more learning than elaborative studying with concept mapping. <em>Science</em> 331, 772–775.')}</ul></section>
+  <section class="card stack section"><h2>2. Verteilt üben (Spacing)</h2>
+    <p class="small" style="margin:0">Mehrere kürzere Einheiten über Tage und Wochen behalten Wissen länger als gebündeltes Lernen. Der günstige Abstand wächst mit der Zeit bis zur Prüfung; die Wiederholungsintervalle der Karten (SM-2) und der Lernplan folgen diesem Prinzip.</p>
+    <ul>${cite('Cepeda, Pashler, Vul, Wixted & Rohrer (2006): Distributed practice in verbal recall tasks. <em>Psychological Bulletin</em> 132(3), 354–380.')}${cite('Cepeda, Vul, Rohrer, Wixted & Pashler (2008): Spacing effects in learning. <em>Psychological Science</em> 19(11), 1095–1102.')}</ul></section>
+  <section class="card stack section"><h2>3. Themen mischen (Interleaving)</h2>
+    <p class="small" style="margin:0">Aufgaben verschiedener Typen im Wechsel zu üben, hilft beim Unterscheiden von Problemarten (z. B. Duration vs. Konvexität vs. DV01). Es fühlt sich anstrengender an und liefert im Moment schlechtere Ergebnisse, bringt aber später oft mehr. Die Befunde sind moderat und je nach Material unterschiedlich; für den Einstieg in ein neues Thema ist geblocktes Üben sinnvoll. Im Quiz: Schalter „Themen mischen“.</p>
+    <ul>${cite('Rohrer & Taylor (2007): The shuffling of mathematics problems improves learning. <em>Instructional Science</em> 35, 481–498.')}${cite('Kornell & Bjork (2008): Learning concepts and categories: Is spacing the “enemy of induction”? <em>Psychological Science</em> 19(6), 585–592.')}${cite('Brunmair & Richter (2019): Similarity matters: A meta-analysis of interleaved learning. <em>Psychological Bulletin</em> 145(11), 1029–1052.')}</ul></section>
+  <section class="card stack section"><h2>4. Vorab festlegen und Rückmeldung (Pretesting)</h2>
+    <p class="small" style="margin:0">Auch ein erfolgloser Antwortversuch vor der Auflösung verbessert das spätere Lernen, solange danach eine Rückmeldung folgt. Wichtig ist die Rückmeldung; Raten ohne anschließende Korrektur nützt wenig.</p>
+    <ul>${cite('Richland, Kornell & Kao (2009): The pretesting effect: Do unsuccessful retrieval attempts enhance learning? <em>Journal of Experimental Psychology: Applied</em> 15(3), 243–257.')}${cite('Kornell, Hays & Bjork (2009): Unsuccessful retrieval attempts enhance subsequent learning. <em>JEP: Learning, Memory, and Cognition</em> 35(4), 989–998.')}</ul></section>
+  <section class="card stack section"><h2>5. Einschätzung prüfen (Kalibrierung)</h2>
+    <p class="small" style="margin:0">Das Gefühl, etwas zu wissen, trügt oft (Flüssigkeitsillusion beim Wiederlesen). Wer vorab angibt, wie sicher er ist, und das mit dem Ergebnis vergleicht, erkennt Lücken früher. Fehler, bei denen man sich sehr sicher war, werden nach Rückmeldung besonders häufig korrigiert (Hypercorrection-Effekt).</p>
+    <ul>${cite('Bjork, Dunlosky & Kornell (2013): Self-regulated learning: Beliefs, techniques, and illusions. <em>Annual Review of Psychology</em> 64, 417–444.')}${cite('Butterfield & Metcalfe (2001): Errors committed with high confidence are hypercorrected. <em>JEP: Learning, Memory, and Cognition</em> 27(6), 1491–1494.')}</ul></section>
+  <section class="card stack section"><h2>6. Kurze Wiederholung vor dem Schlafen</h2>
+    <p class="small" style="margin:0">Schlaf nach dem Lernen unterstützt die Festigung von Gedächtnisinhalten. Die „Schlafwiederholung“ nimmt dir deshalb abends nur das Wenige vor, was heute nicht saß. Sie ist eine praktische Anwendung dieser Erkenntnis; ein eigener Vorteil genau dieser Abendroutine ist weniger gut belegt als die Wirkung von Schlaf und Abrufübung selbst. Sie ersetzt keinen ausreichenden Schlaf.</p>
+    <ul>${cite('Diekelmann & Born (2010): The memory function of sleep. <em>Nature Reviews Neuroscience</em> 11, 114–126.')}${cite('Gais, Lucas & Born (2006): Sleep after learning aids memory recall. <em>Learning & Memory</em> 13, 259–262.')}</ul></section>
+  <section class="card stack section"><h2>Überblick</h2>
+    <p class="small" style="margin:0">Dunlosky u. a. (2013) bewerteten zehn gängige Lerntechniken: Abrufübung und verteiltes Üben schnitten am besten ab; Markieren und Wiederlesen am schlechtesten. Interleaving galt damals als noch nicht ausreichend untersucht.</p>
+    <ul>${cite('Dunlosky, Rawson, Marsh, Nathan & Willingham (2013): Improving students’ learning with effective learning techniques. <em>Psychological Science in the Public Interest</em> 14(1), 4–58.')}</ul>
+    <p class="tiny muted" style="margin:0">Quellenangaben nach bestem Wissen zusammengestellt; Details bitte bei Bedarf in der Originalliteratur prüfen.</p></section>`;
+}
+
 // ---------- Ereignisse ----------
 function afterRender(path) {
   if (path === 'mock' && view.mock && !view.mock.finished) startMockTimer();
@@ -598,6 +682,7 @@ function afterRender(path) {
 }
 
 function setSetting(key, value) {
+  if (key === 'predict') { S.settings.predict = !!value; persist(); rerender(); return toast(value ? 'Vorab-Festlegung an' : 'Vorab-Festlegung aus'); }
   if (key === 'weeklyHours') { const v = Number(String(value).replace(',', '.')); if (!(v > 0 && v <= 60)) return toast('Bitte 1–60 Stunden angeben'); value = v; }
   if (key === 'newPerDay') { value = Math.max(0, Math.min(100, Math.round(Number(value) || 0))); }
   if ((key === 'examDate' || key === 'planStart') && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
@@ -623,6 +708,7 @@ document.addEventListener('change', (e) => {
   if (t.id === 'f-area') { const sel = $('#f-topic'); sel.innerHTML = UNITS.filter((u) => u.area === t.value).map((u) => `<option value="${u.id}">${esc(u.title)}</option>`).join(''); return; }
   if (t.id === 'qh-topic') { view.quizHome.topic = t.value; return rerender(); }
   if (t.id === 'qh-weak') { view.quizHome.weakFirst = t.checked; return; }
+  if (t.id === 'qh-inter') { view.quizHome.interleave = t.checked; return rerender(); }
   if (t.id === 'import-file' && t.files[0]) {
     t.files[0].text().then((txt) => {
       try {
@@ -647,6 +733,7 @@ document.addEventListener('click', (e) => {
   const handlers = {
     'show-back': () => { view.review.showBack = true; rerender(); },
     rate: () => rateCard(Number(el.dataset.r)),
+    'p2-sec': () => { view.p2sec = el.dataset.sec || ''; rerender(); },
     'card-filter': () => { view.areaFilter = el.dataset.area || null; view.review = null; rerender(); },
     'more-new': () => { view.extraNew = (view.extraNew || 0) + 10; view.review = null; rerender(); },
     'new-card': () => { view.manage.editing = 'new'; rerender(); window.scrollTo(0, 0); },
@@ -678,12 +765,18 @@ document.addEventListener('click', (e) => {
     answer: () => {
       const z = view.quiz; const q = QBY[z.qs[z.idx]];
       if (z.answers[q.id] !== undefined) return;
+      if (predictOn() && !z.conf[q.id]) return toast('Erst die Sicherheit festlegen (Sicher / Unsicher / Geraten)');
       const oi = Number(el.dataset.oi);
       z.answers[q.id] = oi;
-      S.attempts.push({ q: q.id, topic: q.topic, area: q.area, ok: oi === q.answer, ts: now(), m: 'quiz' });
+      S.attempts.push({ q: q.id, topic: q.topic, area: q.area, ok: oi === q.answer, ts: now(), m: z.mode === 'sleep' ? 'sleep' : 'quiz', ...(z.conf[q.id] ? { conf: z.conf[q.id] } : {}) });
       store.bumpActivity(S, 'questions');
       persist(); rerender();
     },
+    commit: () => { view.review.conf = el.dataset.c; view.review.showBack = true; rerender(); },
+    qconf: () => { const z = view.quiz; const q = QBY[z.qs[z.idx]]; if (z.answers[q.id] !== undefined) return; z.conf[q.id] = el.dataset.c; rerender(); },
+    'sleep-q': () => { const m = learn.todaysMisses(S.attempts, S.reviewLog, today()); startQuiz(m.questions.map((id) => QBY[id]).filter(Boolean), 'sleep'); },
+    'sleep-c': () => { const m = learn.todaysMisses(S.attempts, S.reviewLog, today()); view.preQueue = m.cards; if (location.hash === '#/karten') { view.review = null; rerender(); } else go('#/karten'); },
+    'start-inter': () => { const qh = view.quizHome; startQuiz(pickQuestions({ area: qh.area, count: qh.count || 12, weakFirst: qh.weakFirst, interleave: true }), 'inter'); },
     'next-q': () => { view.quiz.idx++; rerender(); window.scrollTo(0, 0); },
     'end-quiz': () => { view.quiz.qs = view.quiz.qs.slice(0, view.quiz.idx + (view.quiz.answers[view.quiz.qs[view.quiz.idx]] !== undefined ? 1 : 0)); view.quiz.idx = view.quiz.qs.length; rerender(); },
     'new-quiz': () => { view.quiz = null; go('#/quiz'); },
@@ -723,11 +816,13 @@ document.addEventListener('keydown', (e) => {
   if (path === 'karten' && view.review) {
     const r = view.review;
     if (!r.queue[r.idx]) return;
-    if (!r.showBack && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); r.showBack = true; rerender(); }
+    if (!r.showBack && predictOn() && !r.conf && ['s', 'u', 'g'].includes(e.key.toLowerCase())) { r.conf = e.key.toLowerCase(); r.showBack = true; rerender(); }
+    else if (!r.showBack && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); r.showBack = true; rerender(); }
     else if (r.showBack && ['1', '2', '3', '4'].includes(e.key)) rateCard(Number(e.key));
   } else if (path === 'quiz/session' && view.quiz && view.quiz.idx < view.quiz.qs.length) {
     const k = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
     const z = view.quiz; const q = QBY[z.qs[z.idx]];
+    if (['s', 'u', 'g'].includes(e.key.toLowerCase()) && z.answers[q.id] === undefined) { z.conf[q.id] = e.key.toLowerCase(); rerender(); return; }
     if (k !== undefined && z.answers[q.id] === undefined) document.querySelectorAll('.opt')[k]?.click();
     else if (e.key === 'Enter' && z.answers[q.id] !== undefined) { e.preventDefault(); $('[data-action="next-q"]')?.click(); }
   } else if (path === 'mock' && view.mock && !view.mock.finished) {

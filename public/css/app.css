@@ -196,3 +196,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .week summary .wk-head { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .week .wk-cur { font-size: .72rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
 .week .wk-h { min-width: 54px; text-align: right; line-height: 1.3; }
+
+/* Lernmethoden: Vorab-Festlegung, Kalibrierung, Part 2 */
+.conf-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.conf-row .btn { min-height: 52px; flex-direction: column; gap: 2px; }
+.conf-row .btn small { font-size: .62rem; padding: 0 5px; }
+.conf-row .btn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.commit { margin-top: 14px; }
+details.p2 summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.p2 summary::-webkit-details-marker { display: none; }
+details.p2[open] { border-color: var(--accent); }
