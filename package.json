@@ -1,10 +1,12 @@
 {
   "name": "frm-lern-app",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "FRM Part I Lern-App (PWA)",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "content": "python3 tools/build_content.py",
+    "mocks": "python3 tools/build_mocks.py",
+    "verify": "python3 tools/build_content.py --verify-only && python3 tools/build_mocks.py --verify-only",
     "e2e": "node tests/e2e/run.mjs",
     "serve": "python3 -m http.server -d public 8080"
   },

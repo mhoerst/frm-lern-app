@@ -2,6 +2,8 @@ import { AREAS, UNITS, AREA_BY_ID, UNIT_BY_ID, EXAM_INFO } from './curriculum.js
 import { CARDS, QUESTIONS } from './data/content.js';
 import { PART2_CARDS, PART2_SECTIONS } from './data/part2.js';
 import { MOCKS } from './data/mocks.js';
+import { EXTRA_MOCKS } from './data/mocks_extra.js';
+import * as ready from './readiness.js';
 import { FORMULAS } from './data/formulas.js';
 import * as mockLib from './mock.js';
 import { searchFormulas, formulasForCard } from './formulas.js';
@@ -12,7 +14,10 @@ import { weightedAccuracy, streak, weakestTopics, accuracyBy, allocateByWeight, 
 import * as store from './store.js';
 import { renderRich, escapeHtml as esc } from './richtext.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
+// Mocks 1–4 nutzen Fragen der Fragenbank; Mocks 5–8 haben exklusive Fragen, die nirgends sonst vorkommen.
+const EXTRA_QUESTIONS = EXTRA_MOCKS.flatMap((e) => e.questions);
+const ALL_MOCKS = [...MOCKS, ...EXTRA_MOCKS.map((e) => ({ id: e.id, title: e.title, exclusive: true, qs: e.questions.map((q) => q.id) }))];
 const R = (s) => renderRich(s, window.katex);
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = () => $('#main');
@@ -116,6 +121,7 @@ const ROUTES = {
   'quiz/session': ['quiz', viewQuizSession],
   mock: ['quiz', viewMock],
   formeln: ['karten', viewFormulas],
+  bereitschaft: ['quiz', viewReadiness],
   einstellungen: ['einstellungen', viewSettings],
   part2: ['einstellungen', viewPart2],
   lernen: ['einstellungen', viewLernen],
@@ -182,6 +188,8 @@ function viewHome() {
   ${t.status === 'behind' ? `<div class="alert warn section"><div>⚠︎</div><div><strong>Du liegst ${num(t.behindHours)} Stunden hinter dem Plan.</strong> Der Plan verteilt den Rest jetzt neu: ${t.overloaded ? `nötig sind ca. <strong>${num(t.requiredWeeklyHours)} h/Woche</strong> statt ${num(S.settings.weeklyHours)} h, damit Wiederholung und Mocks bleiben.${t.requiredWeeklyHours > S.settings.weeklyHours * 1.5 ? ' Erwäge mehr Wochenstunden oder einen späteren Termin (August/November).' : ''}` : 'Mit deinen Wochenstunden passt es noch.'} <a href="#/plan">Zum Plan</a></div></div>` : ''}
 
   ${sleepCard()}
+
+  ${readinessHomeCard()}
 
   <div class="grid g4 section">
     <div class="card stat"><div class="label">Stoff erledigt</div><div class="value">${num(t.doneHours)} h</div>
@@ -399,7 +407,7 @@ function viewQuizHome() {
   const avail = qCount((q) => (!qh.area || q.area === qh.area) && (!qh.topic || q.topic === qh.topic));
   const mins = Math.round(qh.mockSize * EXAM_INFO.minutes / EXAM_INFO.questions);
   const mocks = S.mocks.slice(-5).reverse();
-  return `<div class="topbar"><h1>Quiz & Mock</h1><div class="row"><a class="btn sm ghost" href="#/formeln">Formelsammlung</a><span class="chip">${QUESTIONS.length} Fragen</span></div></div>
+  return `<div class="topbar"><h1>Quiz & Mock</h1><div class="row"><a class="btn sm ghost" href="#/bereitschaft">Prüfungsreife</a><a class="btn sm ghost" href="#/formeln">Formelsammlung</a><span class="chip">${QUESTIONS.length} Fragen</span></div></div>
   <div class="grid g2-md">
     <section class="card stack">
       <h2>Themen-Quiz</h2>
@@ -434,14 +442,14 @@ function viewQuizHome() {
 function fixedMocksCard() {
   const act = S.activeMock;
   const best = (id) => S.mocks.filter((m) => m.mockId === id).reduce((b, m) => Math.max(b, m.correct / m.n), -1);
-  const tiles = MOCKS.map((mk) => {
+  const tiles = ALL_MOCKS.map((mk) => {
     const running = act && act.id === mk.id; const b = best(mk.id);
     const status = running ? `<span class="chip warn">läuft · noch ${fmtClock(mockLib.remainingSec(act, now()))}</span>` : b >= 0 ? `<span class="chip ${b >= 0.7 ? 'ok' : b >= 0.55 ? 'warn' : 'bad'}">Bestwert ${pct(b)}</span>` : '<span class="chip">neu</span>';
-    return `<div class="mock-tile"><div class="row between"><strong>${esc(mk.title)}</strong>${status}</div><div class="tiny muted">${mk.qs.length} Fragen · 4 h · ${S.mocks.filter((m) => m.mockId === mk.id).length}× abgelegt</div>
+    return `<div class="mock-tile ${mk.exclusive ? 'excl' : ''}" data-mock="${mk.id}"><div class="row between"><strong>${esc(mk.title)}</strong>${status}</div><div class="tiny muted">${mk.qs.length} Fragen · 4 h · ${S.mocks.filter((m) => m.mockId === mk.id).length}× abgelegt${mk.exclusive ? ' · <span class="chip excl-chip">exklusive Fragen</span>' : ''}</div>
       <button class="btn ${running ? 'primary' : ''} block" data-action="start-fixed" data-id="${mk.id}">${running ? 'Fortsetzen' : 'Starten'}</button></div>`;
   }).join('');
-  return `<section class="card section" id="fixed-mocks"><h2>Prüfungssimulation: 4 feste Mocks</h2>
-    <p class="small muted" style="margin:0 0 10px">Je 100 Fragen in 4 Stunden, wie im Part-I-Examen: Foundations 20 · Quant 20 · Markets & Products 30 · Valuation & Risk Models 30. Die Mocks überschneiden sich nicht. Kein Feedback bis zur Abgabe. Danach: Auswertung nach Bereich und Thema, und die schwachen Themen rutschen automatisch in deine Kartenwiederholung.</p>
+  return `<section class="card section" id="fixed-mocks"><div class="row between"><h2 style="margin:0">Prüfungssimulation: ${ALL_MOCKS.length} feste Mocks</h2><a class="btn sm ghost" href="#/bereitschaft">Prüfungsreife →</a></div>
+    <p class="small muted" style="margin:6px 0 10px">Je 100 Fragen in 4 Stunden, wie im Part-I-Examen: Foundations 20 · Quant 20 · Markets & Products 30 · Valuation & Risk Models 30. Die Mocks überschneiden sich nicht. Kein Feedback bis zur Abgabe. Danach: Auswertung nach Bereich und Thema, und die schwachen Themen rutschen automatisch in deine Kartenwiederholung.<br><strong>Mocks 5–8</strong> bestehen aus ${EXTRA_QUESTIONS.length} exklusiven Fragen, die weder im Quiz noch in Mocks 1–4 vorkommen – ideal als unverbrauchter Test für die Prüfungsreife.</p>
     <div class="mock-grid">${tiles}</div></section>`;
 }
 
@@ -481,7 +489,7 @@ function startQuiz(qs, mode = 'quiz') {
   go('#/quiz/session');
 }
 
-const QBY = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
+const QBY = Object.fromEntries([...QUESTIONS, ...EXTRA_QUESTIONS].map((q) => [q.id, q]));
 function optionButtons(q, order, chosen, reveal, action) {
   return `<div class="opts">${order.map((oi, k) => {
     let cls = '';
@@ -534,7 +542,7 @@ function startMock(n) {
 }
 
 function startFixedMock(id) {
-  const mk = MOCKS.find((x) => x.id === id);
+  const mk = ALL_MOCKS.find((x) => x.id === id);
   if (!mk) return;
   if (S.activeMock && S.activeMock.id !== id && !confirm('Eine andere Prüfung läuft noch. Sie wird verworfen, wenn du diese startest. Fortfahren?')) return;
   if (!S.activeMock || S.activeMock.id !== id) {
@@ -552,6 +560,7 @@ function viewMock() {
   if (!view.mock && S.activeMock) view.mock = S.activeMock;   // laufende Prüfung nach Neuladen fortsetzen
   const m = view.mock;
   if (!m) return viewQuizHome();
+  if (m.qs.some((id) => !QBY[id])) { if (S.activeMock === m) { S.activeMock = null; persist(true); } view.mock = null; toast('Diese Prüfung gibt es in dieser Version nicht mehr'); return viewQuizHome(); }
   if (m.finished) return mockResult();
   if (mockRemaining() <= 0) { finishMock(); toast('Zeit abgelaufen – Prüfung abgegeben'); return mockResult(); }
   const q = QBY[m.qs[m.idx]];
@@ -578,6 +587,7 @@ function finishMock() {
   m.finished = true;
   m.durationSec = Math.min(m.duration, Math.round((now() - m.start) / 1000));
   const an = mockLib.analyzeMock(m.qs, m.answers, QBY);
+  const seen = ready.seenShare(m.qs, S.attempts, m.start);   // vorher schon geübte Fragen (für die Prüfungsreife)
   for (const id of m.qs) {
     const q = QBY[id];
     S.attempts.push({ q: id, topic: q.topic, area: q.area, ok: m.answers[id] === q.answer, ts: now(), m: 'mock' });
@@ -589,6 +599,7 @@ function finishMock() {
   Object.assign(S.reviews, boost.updates);
   const res = { ts: now(), n: m.qs.length, correct: an.correct, durationSec: m.durationSec, byArea: an.byArea, byTopic: an.byTopic, unanswered: an.unanswered, weak, boosted: boost.count, boostByTopic: boost.byTopic };
   if (m.id) { res.mockId = m.id; res.title = m.title; }
+  res.seen = Math.round(seen * 1000) / 1000;
   S.mocks.push(res);
   if (S.activeMock === m) S.activeMock = null;
   m.reviewIdx = null;
@@ -611,7 +622,8 @@ function mockResult() {
   <section class="card"><div class="row" style="gap:18px;flex-wrap:nowrap"><div class="ring" style="--p:${Math.round(score * 100)}"><span>${Math.round(score * 100)} %</span></div>
     <div><h2>${res.correct} von ${res.n} richtig</h2><div class="small muted">Zeit: ${Math.round(res.durationSec / 60)} von ${Math.round(m.duration / 60)} min</div>
     <div class="small" style="margin-top:6px">${score >= 0.7 ? '<span class="chip ok">Solide – weiter so</span>' : score >= 0.55 ? '<span class="chip warn">Grenzbereich – Schwächen gezielt üben</span>' : '<span class="chip bad">Noch Lücken – Themen nacharbeiten</span>'}</div>
-    <div class="tiny muted" style="margin-top:6px">GARP veröffentlicht keine feste Bestehensgrenze; ≥ 70 % in Übungsprüfungen gilt als gute Orientierung.</div></div></div></section>
+    <div class="tiny muted" style="margin-top:6px">GARP veröffentlicht keine feste Bestehensgrenze; ≥ 70 % in Übungsprüfungen gilt als gute Orientierung.</div>
+    <div class="row" style="margin-top:8px"><a class="btn sm primary" href="#/bereitschaft" data-testid="to-readiness">Prüfungsreife ansehen</a></div></div></div></section>
   <section class="card section"><h2>Nach Bereich</h2><table><thead><tr><th>Bereich</th><th class="num">Gewicht</th><th class="num">Richtig</th><th class="num">Quote</th></tr></thead><tbody>
     ${AREAS.map((a) => { const x = res.byArea[a.id] || { n: 0, ok: 0 }; return `<tr><td>${areaDot(a.id)} ${esc(a.short)}</td><td class="num">${Math.round(a.weight * 100)} %</td><td class="num">${x.ok}/${x.n}</td><td class="num"><strong>${x.n ? pct(x.ok / x.n) : '–'}</strong></td></tr>`; }).join('')}</tbody></table></section>
   ${weaknessHTML(res)}
@@ -639,6 +651,87 @@ function startMockTimer() {
     if (el) { el.textContent = `⏱ ${fmtClock(rem)}`; el.classList.toggle('low', rem < 300); }
     if (rem <= 0) { finishMock(); toast('Zeit abgelaufen – Prüfung abgegeben'); rerender(); }
   }, 1000);
+}
+
+// ---------- Prüfungsreife ----------
+let readyCache = null, readyKey = '';
+function readiness() {
+  const last = S.mocks[S.mocks.length - 1];
+  const key = `${S.mocks.length}:${last ? last.ts : 0}:${today()}`;
+  if (key !== readyKey) { readyCache = ready.estimateReadiness(S.mocks, { now: now() }); readyKey = key; }
+  return readyCache;
+}
+const readyVerdict = (p) => (p >= 0.8 ? ['ok', 'Gute Chancen'] : p >= 0.6 ? ['ok', 'Eher bestanden – aber nicht sicher'] : p >= 0.4 ? ['warn', 'Offen – etwa ein Münzwurf'] : p >= 0.2 ? ['bad', 'Stand heute eher nicht bestanden'] : ['bad', 'Noch deutlich unter der Grenze']);
+const nextMock = () => ALL_MOCKS.find((mk) => mk.exclusive && !S.mocks.some((m) => m.mockId === mk.id)) || ALL_MOCKS.find((mk) => !S.mocks.some((m) => m.mockId === mk.id));
+
+function readinessHomeCard() {
+  const r = readiness();
+  if (r.status === 'none') return `<section class="card section ready-home" id="ready-home"><div class="row between" style="flex-wrap:nowrap"><div><h2 style="margin:0">Prüfungsreife</h2><p class="small muted" style="margin:4px 0 0">Noch keine Schätzung – dafür braucht es mindestens einen Mock (ideal 2–3 volle).</p></div><a class="btn" href="#/bereitschaft">Ansehen</a></div></section>`;
+  const [cls, txt] = readyVerdict(r.pPass);
+  return `<section class="card section ready-home" id="ready-home"><div class="row between" style="flex-wrap:nowrap"><div><h2 style="margin:0">Prüfungsreife</h2><div class="small muted">aus ${r.used.length} Mock${r.used.length > 1 ? 's' : ''} · ${r.totalQ} Fragen</div><div style="margin-top:6px"><span class="chip ${cls}">${txt}</span></div></div>
+    <div style="text-align:right"><div class="ready-big" data-testid="ready-home-p">${pct(r.pPass)}</div><div class="tiny muted">Bestehens-Wahrscheinlichkeit</div></div></div>
+    <div class="tiny muted" style="margin-top:8px">Bandbreite ${pct(r.pBand[0])}–${pct(r.pBand[1])}${r.status === 'low' ? ' · noch wenig Daten' : ''} · <a href="#/bereitschaft">Details</a></div></section>`;
+}
+
+function scoreBar(r) {
+  const lo = 0.3, hi = 1; const x = (v) => `${(((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100).toFixed(1)}%`;
+  const th = r.assumptions.threshold;
+  return `<div class="fbar" aria-label="Score-Prognose"><div class="fbar-zone" style="left:${x(th.mean - th.sd)};width:calc(${x(th.mean + th.sd)} - ${x(th.mean - th.sd)})" title="wahrscheinliche Bestehensgrenze"></div>
+    <div class="fbar-band" style="left:${x(r.score.p10)};width:calc(${x(r.score.p90)} - ${x(r.score.p10)})"></div><div class="fbar-mid" style="left:${x(r.score.p50)}"></div></div>
+    <div class="fbar-scale tiny muted">${[0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map((v) => `<span style="left:${x(v)}">${Math.round(v * 100)}</span>`).join('')}</div>`;
+}
+
+function mockTrendSVG(used) {
+  if (used.length < 2) return '';
+  const W = 300, H = 70, pts = used.map((m, i) => [10 + (i * (W - 20)) / (used.length - 1), H - 8 - ((m.correct / m.n - 0.3) / 0.7) * (H - 16)]);
+  const yT = H - 8 - ((0.63 - 0.3) / 0.7) * (H - 16);
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf der Mock-Ergebnisse"><line x1="0" x2="${W}" y1="${yT}" y2="${yT}" class="trend-th"/><polyline points="${pts.map((p) => p.join(',')).join(' ')}" class="trend-line"/>${pts.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.5" class="trend-dot"/>`).join('')}</svg>`;
+}
+
+function viewReadiness() {
+  const r = readiness();
+  const nx = nextMock();
+  const startBtn = nx ? `<button class="btn primary" data-action="start-fixed" data-id="${nx.id}">${esc(nx.title)} starten</button>` : '';
+  const a = r.assumptions || ready.DEFAULTS;
+  const method = `<details class="card section" id="ready-method"><summary><strong>Wie wird gerechnet?</strong> <span class="small muted">Annahmen offen gelegt</span></summary>
+    <ul class="small method-list">
+      <li><strong>Nur Mock-Ergebnisse</strong> zählen: Quiz und Karten werden mit Feedback und Wiederholung geübt und überschätzen das Prüfungsniveau.</li>
+      <li>Feste Mocks zählen <strong>nur beim ersten Versuch</strong> (Wiederholungen sind durch Erinnerung geschönt), Zufalls-Mocks ab ${a.minQuestions} Fragen. Ältere Mocks wiegen weniger (Halbwertszeit ${a.halfLifeDays} Tage). Fragen, die du vorher schon im Quiz hattest, zählen nur zu ${Math.round((1 - a.seenPenalty) * 100)} % – deshalb sind die exklusiven Mocks 5–8 die beste Messung.</li>
+      <li>Je Bereich eine Beta-Verteilung für deine wahre Trefferquote (ohne Vorannahme, Prior Beta(1,1)).</li>
+      <li><strong>Übertragung auf das echte Examen:</strong> Die Fragen dieser App sind keine GARP-Fragen. Angenommen wird ein Abschlag von ${num(-a.transfer.mean * 100, 0)} Prozentpunkten mit Unsicherheit ±${num(a.transfer.sd * 100, 0)} pp (1 σ).</li>
+      <li><strong>Bestehensgrenze:</strong> GARP veröffentlicht sie nicht. Angenommen: um ${num(a.threshold.mean * 100, 0)} % mit ±${num(a.threshold.sd * 100, 0)} pp (1 σ). Die Szenarien unten zeigen feste Grenzen.</li>
+      <li>Simulation: ${a.draws.toLocaleString('de-DE')} Durchläufe eines 100-Fragen-Examens nach GARP-Gewichten (20/20/30/30), Ergebnis je Bereich binomial. Fester Zufalls-Seed – gleiche Daten ergeben immer dieselbe Zahl.</li>
+      <li>Die <strong>Bandbreite</strong> zeigt, wie unsicher die Wahrscheinlichkeit selbst ist (10.–90. Perzentil über die Unsicherheit von Trefferquote, Abschlag und Grenze). Mehr Mocks machen sie schmaler – ganz verschwindet sie nie, weil Abschlag und Grenze unbekannt bleiben.</li>
+    </ul></details>`;
+  const head = `<div class="topbar"><h1>Prüfungsreife</h1><a class="btn sm ghost" href="#/quiz">← Quiz & Mock</a></div>`;
+  if (r.status === 'none') {
+    return head + `<section class="card" id="ready-none"><h2>Noch keine Schätzung</h2>
+      <p class="small">Die Prüfungsreife wird nur aus Mock-Prüfungen geschätzt. Schreib einen vollen Mock, am besten unter Prüfungsbedingungen (4 Stunden am Stück, ohne Unterlagen). Ab 2 Mocks wird die Schätzung belastbarer. Empfehlung: zuerst einen der exklusiven Mocks 5–8, deren Fragen du sicher noch nicht kennst.</p>
+      <div class="row">${startBtn}<a class="btn" href="#/quiz">Zur Mock-Übersicht</a></div></section>${method}`;
+  }
+  const [cls, txt] = readyVerdict(r.pPass);
+  const excl = new Map(r.excluded.map((x) => [x.mock, x.reason]));
+  const hist = [...S.mocks].sort((x, y) => y.ts - x.ts);
+  const lever = r.lever[0];
+  return head + `
+  ${r.status === 'low' ? `<div class="alert warn section" id="ready-low"><div>⚠︎</div><div><strong>Noch wenig Daten.</strong> Grundlage: ${r.used.length} Mock${r.used.length > 1 ? 's' : ''} mit ${r.totalQ} Fragen. Die Schätzung schwankt stark, bis mindestens 2 volle Mocks vorliegen. ${startBtn ? 'Nächster Schritt: ' + esc(nx.title) + '.' : ''}</div></div>` : ''}
+  <section class="card" id="ready-main"><div class="row" style="gap:18px;flex-wrap:nowrap">
+    <div class="ring" style="--p:${Math.round(r.pPass * 100)}"><span data-testid="ready-p">${Math.round(r.pPass * 100)} %</span></div>
+    <div><h2 style="margin:0 0 4px">Bestehens-Wahrscheinlichkeit</h2><span class="chip ${cls}">${txt}</span>
+      <div class="small" style="margin-top:6px">Bandbreite: <strong>${pct(r.pBand[0])} bis ${pct(r.pBand[1])}</strong> <span class="muted">(so unsicher ist die Schätzung selbst)</span></div>
+      <div class="tiny muted">aus ${r.used.length} Mock${r.used.length > 1 ? 's' : ''} mit ${r.totalQ} Fragen${r.excluded.length ? ` · ${r.excluded.length} nicht gezählt` : ''}</div></div></div></section>
+  <section class="card section" id="ready-score"><h2>Erwartetes Ergebnis im Examen</h2>
+    <p class="small" style="margin:0 0 10px">Mit 80 % Wahrscheinlichkeit zwischen <strong>${pct(r.score.p10)}</strong> und <strong>${pct(r.score.p90)}</strong> richtig (Median ${pct(r.score.p50)}). Grau: wahrscheinlicher Bereich der Bestehensgrenze.</p>
+    ${scoreBar(r)}
+    <table style="margin-top:14px"><thead><tr><th>Falls die Grenze bei … liegt</th><th class="num">P(Bestehen)</th></tr></thead><tbody>${Object.entries(r.scenarios).map(([t, p]) => `<tr><td>${Math.round(Number(t) * 100)} %</td><td class="num"><strong>${pct(p)}</strong></td></tr>`).join('')}</tbody></table></section>
+  <section class="card section" id="ready-areas"><h2>Nach Bereich</h2>
+    <table class="ready-table"><thead><tr><th>Bereich</th><th class="num">Gewicht</th><th class="num">Geschätzt<br><span class="tiny muted">80 %-Intervall</span></th><th class="num">+5 pp ⇒<br><span class="tiny muted">P(Bestehen)</span></th></tr></thead><tbody>
+    ${AREAS.map((ar) => { const x = r.areas[ar.id]; const g = r.lever.find((l) => l.area === ar.id).gain; return `<tr><td>${areaDot(ar.id)} ${esc(ar.short)}<br><span class="tiny muted">${x.ok}/${x.n} richtig</span></td><td class="num">${Math.round(ar.weight * 100)} %</td><td class="num"><strong>${pct(x.mean)}</strong><br><span class="tiny muted">${pct(x.lo)}–${pct(x.hi)}</span></td><td class="num">+${num(g * 100, 1)} pp</td></tr>`; }).join('')}</tbody></table>
+    <p class="small" style="margin:10px 0 0"><strong>Größter Hebel:</strong> ${esc(AREA_BY_ID[lever.area].name)} – wenn du dort 5 Prozentpunkte besser wirst, steigt die Bestehens-Wahrscheinlichkeit um etwa ${num(lever.gain * 100, 1)} Prozentpunkte. Grund: hohes Gewicht und/oder Quote nahe der Grenze.</p></section>
+  <section class="card section" id="ready-history"><h2>Mock-Verlauf</h2>${mockTrendSVG(r.used)}
+    <table><thead><tr><th>Datum</th><th>Prüfung</th><th class="num">Ergebnis</th><th>Zählt?</th></tr></thead><tbody>${hist.map((m) => `<tr><td>${new Date(m.ts).toLocaleDateString('de-DE')}</td><td>${esc(m.title || `Zufalls-Mock (${m.n})`)}</td><td class="num">${pct(m.correct / m.n)}</td><td>${excl.has(m) ? `<span class="tiny muted">nein – ${esc(excl.get(m))}</span>` : `<span class="tiny">ja${m.seen ? ` · ${pct(m.seen)} bekannt` : ''}</span>`}</td></tr>`).join('')}</tbody></table>
+    ${startBtn ? `<div class="row" style="margin-top:12px">${startBtn}</div>` : ''}</section>
+  ${method}`;
 }
 
 // ---------- Formelsammlung ----------
@@ -711,7 +804,7 @@ function viewSettings() {
   <section class="card stack section">
     <h2>Lernmethoden</h2>
     <label class="switch"><span><strong>Erst festlegen, dann aufdecken</strong><br><span class="tiny muted">Vor Antwort bzw. Rückseite die eigene Sicherheit angeben (Grundlage der Kalibrierung)</span></span><input type="checkbox" data-setting="predict" ${predictOn() ? 'checked' : ''}></label>
-    <div class="row"><a class="btn" href="#/formeln">Formelsammlung</a><a class="btn" href="#/lernen">Lernmethoden & Quellen</a><a class="btn" href="#/part2">Part 2 Vorschau: Marktrisiko</a></div>
+    <div class="row"><a class="btn" href="#/bereitschaft">Prüfungsreife</a><a class="btn" href="#/formeln">Formelsammlung</a><a class="btn" href="#/lernen">Lernmethoden & Quellen</a><a class="btn" href="#/part2">Part 2 Vorschau: Marktrisiko</a></div>
   </section>
   <section class="card stack section">
     <h2>Darstellung</h2>

@@ -229,3 +229,29 @@ details.p2[open] { border-color: var(--accent); }
 .chip.link { text-decoration: none; color: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .formula.hl { outline: 2px solid var(--accent); }
 input[type=search] { width: 100%; }
+
+/* Prüfungsreife (v1.3) */
+.ready-big { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+.fbar { position: relative; height: 26px; border-radius: 13px; background: var(--bg2); overflow: hidden; }
+.fbar-zone { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(127,127,127,.28) 0 6px, rgba(127,127,127,.12) 6px 12px); }
+.fbar-band { position: absolute; top: 6px; bottom: 6px; border-radius: 7px; background: var(--accent); opacity: .75; }
+.fbar-mid { position: absolute; top: 2px; bottom: 2px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); }
+.fbar-scale { position: relative; height: 16px; margin-top: 4px; }
+.fbar-scale span { position: absolute; transform: translateX(-50%); }
+.trend { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 0 10px; }
+.trend-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.trend-dot { fill: var(--accent); }
+.trend-th { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.method-list li { margin: 4px 0; }
+#ready-method summary { cursor: pointer; }
+.mock-tile.excl { border-color: var(--accent); }
+.excl-chip { background: var(--accent-soft); color: var(--accent); }
+
+.ready-table td, .ready-table th { white-space: nowrap; }
+.ready-table td .tiny, .ready-table th .tiny { font-weight: 400; text-transform: none; letter-spacing: 0; }
+@media (max-width: 520px) {
+  .ready-table { font-size: 0.9em; }
+  .ready-table th, .ready-table td { padding-left: 4px; padding-right: 4px; }
+  .ready-table th:first-child, .ready-table td:first-child { padding-left: 0; }
+  .ready-table th:last-child, .ready-table td:last-child { padding-right: 0; }
+}
