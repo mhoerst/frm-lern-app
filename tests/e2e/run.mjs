@@ -276,6 +276,100 @@ try {
     await shot(d2.page, '15-karten-verwalten-desktop-dunkel.png');
     await d2.ctx.close();
   }
+  // ---------- 3. Feste Mocks, Auswertung, Schwächen → Karten, Formelsammlung ----------
+  {
+    const { ctx, page } = await seeded(mobile);
+    await page.goto(BASE + '#/quiz');
+    await page.waitForSelector('#fixed-mocks');
+    check('Quiz-Seite zeigt 4 feste Mocks', (await page.locator('[data-action="start-fixed"]').count()) === 4);
+    await page.click('[data-action="start-fixed"][data-id="m1"]');
+    await page.waitForSelector('#mock-timer');
+    const t = await page.textContent('#mock-timer');
+    check('Fester Mock: Timer startet bei 4:00:00', /4:00:0\d|3:59:5\d/.test(t), t);
+    check('Fester Mock: 100 Fragen in der Übersicht', (await page.locator('.qnav button').count()) === 100);
+    check('Prüfungsmodus: kein Feedback und keine Erklärung während der Prüfung', (await page.locator('.expl').count()) === 0);
+    await page.locator('.opt').nth(0).click();
+    check('Prüfungsmodus: nach Antwort weiterhin keine Erklärung/Markierung richtig/falsch', (await page.locator('.expl, .opt.ok, .opt.bad, .opt.correct, .opt.wrong').count()) === 0);
+    // Neuladen: Prüfung läuft weiter, Antworten bleiben
+    await page.waitForTimeout(400);
+    await page.reload();
+    await page.waitForSelector('#mock-timer');
+    check('Neuladen setzt die laufende Prüfung mit Antworten fort', await page.evaluate(() => Object.keys(window.__frm.state.activeMock.answers).length === 1) && (await page.locator('.qnav button.ans').count()) === 1);
+    await shot(page, '20-mock-pruefung-frage-mobil.png');
+    // Alle 100 Fragen beantworten: Foundations/Quant überwiegend falsch, Rest teils richtig
+    const plan = await page.evaluate(() => { const m = window.__frm.state.activeMock; return m.qs.length; });
+    for (let i = 0; i < plan; i++) {
+      const pick = await page.evaluate((i) => { const m = window.__frm.state.activeMock; return { idx: m.idx, qid: m.qs[m.idx], order: m.order[m.qs[m.idx]] }; }, i);
+      const q = QUESTIONS.find((x) => x.id === pick.qid);
+      const wantRight = !(q.area === 'FRM' || q.area === 'QA') && i % 3 !== 0;
+      const target = wantRight ? q.answer : (q.answer + 1) % 4;
+      const pos = pick.order.indexOf(target);
+      await page.locator('.opt').nth(pos).click();
+      if (i < plan - 1) await page.click('[data-action="mock-next"]');
+    }
+    const dueBefore = await page.evaluate(() => Object.keys(window.__frm.state.reviews).length);
+    await page.locator('[data-action="mock-submit"]').first().click();
+    await page.waitForSelector('text=Mock-Auswertung');
+    check('Auswertung: Bereichstabelle mit 4 Zeilen', (await page.locator('table tbody tr').count()) === 4);
+    check('Auswertung nach Thema (42 Themen)', (await page.locator('.trow').count()) === 42);
+    check('Schwächen-Analyse sichtbar mit vorgemerkten Karten', (await page.locator('#weakness .weak-list li').count()) >= 5 && /Karten.*vorgezogen/.test(await page.textContent('#weakness')));
+    const st = await page.evaluate(() => { const s = window.__frm.state; const m = s.mocks[s.mocks.length - 1]; return { id: m.mockId, n: m.n, boosted: m.boosted, weak: m.weak.length, reviews: Object.keys(s.reviews).length, active: s.activeMock }; });
+    check('Mock gespeichert, Schwächen in die Wiederholung eingespeist, aktive Prüfung gelöscht', st.id === 'm1' && st.n === 100 && st.boosted === 30 && st.reviews > dueBefore && st.active === null, JSON.stringify(st));
+    await shot(page, '21-mock-auswertung-schwaechen-mobil.png');
+    await page.locator('#weakness').scrollIntoViewIfNeeded();
+    await shot(page, '22-mock-schwaechenanalyse-mobil.png');
+    await page.click('[data-testid="to-cards"]');
+    await page.waitForSelector('[data-action="commit"], .flash');
+    const dueNow = await page.evaluate(() => { const s = window.__frm.state; return Object.values(s.reviews).filter((r) => r.state === 'learning' || r.due <= Date.now() + 864e5).length; });
+    check('Karten-Tab zeigt die vorgemerkten Karten als fällig', dueNow >= 30, String(dueNow));
+    await page.goto(BASE + '#/quiz');
+    await page.waitForSelector('#fixed-mocks');
+    check('Quiz-Seite zeigt Bestwert des abgelegten Mocks', await page.locator('.mock-tile', { hasText: 'Bestwert' }).count() === 1);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await seeded(mobile);
+    await page.goto(BASE + '#/formeln');
+    await page.waitForSelector('.formula');
+    const total = await page.locator('.formula').count();
+    check('Formelsammlung zeigt alle Formeln mit KaTeX', total >= 100 && (await page.locator('.formula .katex-display').count()) === total, String(total));
+    check('Jede Formel hat Variablen, Beispiel und Kartenlinks', (await page.locator('.formula .fx-vars dt').count()) >= total && (await page.locator('.formula .fx-ex').count()) === total && (await page.locator('.formula .fx-cards a').count()) >= total);
+    await page.fill('#fx-q', 'sharpe');
+    await page.waitForTimeout(150);
+    const found = await page.locator('.formula h3').allTextContents();
+    check('Suche „sharpe“ findet die Sharpe Ratio', found.includes('Sharpe Ratio') && found.length < 8, found.join(' | '));
+    check('Suchzähler aktualisiert sich', /^\d+ von \d+$/.test(await page.textContent('#fx-count')));
+    await page.fill('#fx-q', 'konvexitat');
+    await page.waitForTimeout(150);
+    check('Suche ist umlauttolerant (konvexitat → Konvexität)', (await page.locator('.formula').count()) >= 1);
+    await page.fill('#fx-q', 'xyzzy');
+    await page.waitForTimeout(100);
+    check('Suche ohne Treffer zeigt Hinweis', (await page.locator('.formula').count()) === 0 && await page.isVisible('text=Keine Formel gefunden'));
+    await page.fill('#fx-q', 'duration');
+    await page.waitForTimeout(150);
+    await shot(page, '23-formelsammlung-suche-mobil.png');
+    await page.fill('#fx-q', 'sharpe');
+    await page.waitForTimeout(150);
+    await page.locator('.formula .fx-cards a').first().click();
+    await page.waitForSelector('.flash');
+    check('Kartenlink öffnet die zugehörige Karte inkl. Rückverweis auf Formeln', /Sharpe/i.test(await page.textContent('.flash')) && (await page.locator('a[href^="#/formeln?f="]').count()) >= 1);
+    await shot(page, '24-formel-karte-mobil.png');
+    await page.click('a[href^="#/formeln?f="]');
+    await page.waitForSelector('.formula.hl');
+    check('Formellink springt zur Formel und hebt sie hervor', (await page.locator('.formula.hl h3').textContent()).includes('Sharpe'));
+    await page.goto(BASE + '#/formeln?unit=vrm5');
+    await page.waitForSelector('.formula');
+    check('Themenfilter per Link (vrm5)', (await page.locator('.formula').count()) >= 4 && (await page.locator('.fx-unit').count()) === 1);
+    await ctx.close();
+    const d = await seeded({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+    await d.page.goto(BASE + '#/formeln');
+    await d.page.waitForSelector('.formula');
+    await shot(d.page, '25-formelsammlung-desktop.png');
+    await d.page.goto(BASE + '#/quiz');
+    await d.page.waitForSelector('#fixed-mocks');
+    await shot(d.page, '26-mock-uebersicht-desktop.png', true);
+    await d.ctx.close();
+  }
 } catch (e) {
   console.error(e);
   results.push({ name: 'Ausnahme: ' + e.message, ok: false });

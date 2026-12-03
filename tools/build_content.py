@@ -15,7 +15,8 @@ def hid(prefix, text):
 
 cards, questions, errors, checks, verified_new = [], [], [], 0, 0
 new_q_by_area, new_c_by_area = {}, {}
-for name in ['frm', 'qa', 'fmp', 'vrm', 'new_frm', 'new_qa', 'new_fmp', 'new_vrm']:
+calc_ids, mock_ids = set(), set()
+for name in ['frm', 'qa', 'fmp', 'vrm', 'new_frm', 'new_qa', 'new_fmp', 'new_vrm', 'new_mock_frm', 'new_mock_qa', 'new_mock_fmp', 'new_mock_vrm']:
     m = load(name)
     for topic, front, back in m.CARDS:
         if name.startswith('new_'): new_c_by_area[m.AREA] = new_c_by_area.get(m.AREA, 0) + 1
@@ -30,7 +31,10 @@ for name in ['frm', 'qa', 'fmp', 'vrm', 'new_frm', 'new_qa', 'new_fmp', 'new_vrm
             checks += 1
             if not q['check'](): errors.append('CHECK FAILED: ' + q['q'][:80])
             if name.startswith('new_'): verified_new += 1
-        questions.append({'id': hid('q_', q['q']), 'area': m.AREA, 'topic': q['topic'], 'q': q['q'], 'options': q['o'], 'answer': q['a'], 'explanation': q['e']})
+        qid = hid('q_', q['q'])
+        if 'check' in q: calc_ids.add(qid)
+        if name.startswith('new_mock_'): mock_ids.add(qid)
+        questions.append({'id': qid, 'area': m.AREA, 'topic': q['topic'], 'q': q['q'], 'options': q['o'], 'answer': q['a'], 'explanation': q['e']})
 
 p2 = load('cards_p2'); p2_cards = []
 sec_ids = {k for k, _ in p2.SECTIONS}
@@ -49,14 +53,18 @@ missing_q = UNIT_IDS - {q['topic'] for q in questions}
 if missing_cards: errors.append(f'units without cards: {sorted(missing_cards)}')
 if missing_q: errors.append(f'units without questions: {sorted(missing_q)}')
 sys.path.insert(0, str(ROOT / 'content'))
+if len({q['q'] for q in questions}) != len(questions): errors.append('duplicate question texts')
 from gen.core import DROPPED, STATS
+from mockbuild import build_mocks, build_formulas
+mocks, mock_report = build_mocks(questions, calc_ids, mock_ids, UNIT_IDS, CUR, errors)
+formulas, formula_report = build_formulas(cards, UNIT_IDS, errors)
 report = {'neue_rechenfragen_verifiziert': verified_new, 'verwerfen': [{'vorlage': t, 'grund': g, 'frage': q} for t, g, q in DROPPED],
-          'vorlagen': STATS, 'neue_fragen_je_bereich': new_q_by_area, 'neue_karten_je_bereich': new_c_by_area, 'karten_gesamt': len(cards), 'fragen_gesamt': len(questions), 'part2_karten': len(p2_cards)}
+          'vorlagen': STATS, 'neue_fragen_je_bereich': new_q_by_area, 'neue_karten_je_bereich': new_c_by_area, 'karten_gesamt': len(cards), 'fragen_gesamt': len(questions), 'part2_karten': len(p2_cards), 'mocks': mock_report, 'formelsammlung': formula_report}
 (ROOT / 'content/verification_report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1))
 if errors:
     print('\n'.join(errors)); sys.exit(1)
 if VERIFY_ONLY:
-    print(f'VERIFY OK: {checks} Rechenprüfungen bestanden ({verified_new} davon neue, doppelt berechnete), {len(DROPPED)} wegen Prüfungsfehler verworfen'); sys.exit(0)
+    print(f'VERIFY OK: {len(mocks)} Mocks, {len(formulas)} Formeln; {checks} Rechenprüfungen bestanden ({verified_new} davon neue, doppelt berechnete), {len(DROPPED)} wegen Prüfungsfehler verworfen'); sys.exit(0)
 out = ROOT / 'public/js/data/content.js'
 out.write_text('// Automatisch erzeugt aus content/*.py – nicht von Hand bearbeiten (npm run content)\n'
                f'export const CARDS = {json.dumps(cards, ensure_ascii=False, indent=0)};\n'
@@ -64,4 +72,9 @@ out.write_text('// Automatisch erzeugt aus content/*.py – nicht von Hand bearb
 (ROOT / 'public/js/data/part2.js').write_text('// Automatisch erzeugt (npm run content): Part-2-Vorschau Marktrisiko\n'
                f'export const PART2_SECTIONS = {json.dumps([{"id": k, "title": t} for k, t in p2.SECTIONS], ensure_ascii=False)};\n'
                f'export const PART2_CARDS = {json.dumps(p2_cards, ensure_ascii=False, indent=0)};\n')
+(ROOT / 'public/js/data/mocks.js').write_text('// Automatisch erzeugt (npm run content): feste Mock-Prüfungen im FRM-Part-I-Format\n'
+               f'export const MOCKS = {json.dumps(mocks, ensure_ascii=False, indent=0)};\n')
+(ROOT / 'public/js/data/formulas.js').write_text('// Automatisch erzeugt (npm run content): Formelsammlung mit Beispielen und Kartenverknüpfung\n'
+               f'export const FORMULAS = {json.dumps(formulas, ensure_ascii=False, indent=0)};\n')
+print(f'{len(mocks)} Mocks à {len(mocks[0]["qs"])} Fragen, {len(formulas)} Formeln')
 print(f'{len(cards)} Karten, {len(questions)} Fragen, {checks} Rechenprüfungen bestanden, {len(p2_cards)} Part-2-Karten → {out.relative_to(ROOT)}')
