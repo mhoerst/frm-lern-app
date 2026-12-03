@@ -1,10 +1,15 @@
 {
- "neue_rechenfragen_verifiziert": 369,
+ "neue_rechenfragen_verifiziert": 502,
  "verwerfen": [
   {
    "vorlage": "frm_treynor",
    "grund": "Hauptrechnung 0.05625 ≠ Gegenprobe 0.05625000000000001",
    "frage": "Portfolio: Rendite 10 %, Beta 1,6, risikofreier Zins 1 %. Treynor Ratio?"
+  },
+  {
+   "vorlage": "mk_tree",
+   "grund": "Distraktoren nicht eindeutig",
+   "frage": "Einperiodiger Binomialbaum: S₀ = 50, u = 1,1000, d = 0,9091, stetiger Zins 3 %, Laufzeit 1"
   }
  ],
  "vorlagen": {
@@ -407,21 +412,180 @@
   "vrm_cva": {
    "ok": 4,
    "dropped": 0
+  },
+  "mk_beta_cov": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_sortino": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_capm_alpha": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_eqw_vol": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_el_ul_sum": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_bayes": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_binom": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_ci": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_slope": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_ewma": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_mvhedge": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_swaprate": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_smm": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_parity": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_fwd_income": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_dur_conv": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_var_h": {
+   "ok": 7,
+   "dropped": 0
+  },
+  "mk_es": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_tree": {
+   "ok": 6,
+   "dropped": 1
+  },
+  "mk_dv01": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "mk_spread": {
+   "ok": 6,
+   "dropped": 0
   }
  },
  "neue_fragen_je_bereich": {
-  "FRM": 100,
-  "QA": 100,
-  "FMP": 150,
-  "VRM": 150
+  "FRM": 134,
+  "QA": 131,
+  "FMP": 181,
+  "VRM": 187
  },
  "neue_karten_je_bereich": {
-  "FRM": 54,
+  "FRM": 56,
   "QA": 48,
   "FMP": 66,
   "VRM": 70
  },
- "karten_gesamt": 499,
- "fragen_gesamt": 658,
- "part2_karten": 50
+ "karten_gesamt": 501,
+ "fragen_gesamt": 791,
+ "part2_karten": 50,
+ "mocks": {
+  "anzahl": 4,
+  "fragen_je_mock": 100,
+  "fragen_gesamt": 400,
+  "ueberschneidungen": 0,
+  "dauer_min": 240,
+  "je_mock": [
+   {
+    "id": "m1",
+    "bereiche": {
+     "FRM": 20,
+     "QA": 20,
+     "FMP": 30,
+     "VRM": 30
+    },
+    "rechenfragen": 53,
+    "neue_mock_fragen": 29,
+    "themen": 42
+   },
+   {
+    "id": "m2",
+    "bereiche": {
+     "FRM": 20,
+     "QA": 20,
+     "FMP": 30,
+     "VRM": 30
+    },
+    "rechenfragen": 51,
+    "neue_mock_fragen": 23,
+    "themen": 42
+   },
+   {
+    "id": "m3",
+    "bereiche": {
+     "FRM": 20,
+     "QA": 20,
+     "FMP": 30,
+     "VRM": 30
+    },
+    "rechenfragen": 51,
+    "neue_mock_fragen": 24,
+    "themen": 42
+   },
+   {
+    "id": "m4",
+    "bereiche": {
+     "FRM": 20,
+     "QA": 20,
+     "FMP": 30,
+     "VRM": 30
+    },
+    "rechenfragen": 49,
+    "neue_mock_fragen": 26,
+    "themen": 42
+   }
+  ]
+ },
+ "formelsammlung": {
+  "formeln": 107,
+  "je_bereich": {
+   "FRM": 16,
+   "QA": 32,
+   "FMP": 24,
+   "VRM": 35
+  },
+  "mit_gerechnetem_beispiel_und_gegenprobe": 100,
+  "kartenverknuepfungen": 354,
+  "einheiten_ohne_formel": [
+   "frm10",
+   "frm3",
+   "frm4",
+   "frm8",
+   "frm9"
+  ]
+ }
 }
