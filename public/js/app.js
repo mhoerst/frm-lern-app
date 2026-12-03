@@ -1,0 +1,758 @@
+import { AREAS, UNITS, AREA_BY_ID, UNIT_BY_ID, EXAM_INFO } from './curriculum.js';
+import { CARDS, QUESTIONS } from './data/content.js';
+import * as srs from './srs.js';
+import { generatePlan, areaProgress, localISODate, parseDate, addDays } from './plan.js';
+import { weightedAccuracy, streak, weakestTopics, accuracyBy, allocateByWeight, shuffle } from './stats.js';
+import * as store from './store.js';
+import { renderRich, escapeHtml as esc } from './richtext.js';
+
+const APP_VERSION = '1.0.0';
+const R = (s) => renderRich(s, window.katex);
+const $ = (sel, root = document) => root.querySelector(sel);
+const main = () => $('#main');
+let S = store.load();
+let view = {}; // flüchtiger Zustand der aktuellen Ansicht
+let mockTimer = null;
+
+// ---------- Hilfsfunktionen ----------
+const today = () => localISODate();
+const now = () => Date.now();
+const fmtDE = (iso, opts = { day: '2-digit', month: '2-digit', year: 'numeric' }) => new Date(parseDate(iso)).toLocaleDateString('de-DE', { ...opts, timeZone: 'UTC' });
+const fmtShort = (iso) => fmtDE(iso, { day: '2-digit', month: '2-digit' });
+const pct = (x, d = 0) => (x == null || isNaN(x) ? '–' : (x * 100).toFixed(d).replace('.', ',') + ' %');
+const num = (x, d = 1) => Number(x).toFixed(d).replace('.', ',').replace(/,0$/, '');
+const areaDot = (a) => `<span class="dot" style="background:var(--c-${a})"></span>`;
+const topicLine = (area, title, right = '') => `<div class="topic-line">${areaDot(area)}<span class="tl-title">${esc(title)}</span>${right ? `<span class="tl-right">${right}</span>` : ''}</div>`;
+const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
+function persist(immediate) { store.save(S, immediate); }
+
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach((t) => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+
+function allCards() {
+  const out = [];
+  for (const c of CARDS) {
+    if (S.hiddenCards[c.id]) continue;
+    const e = S.editedCards[c.id];
+    out.push(e ? { ...c, ...e, edited: true } : c);
+  }
+  return out.concat(S.customCards.map((c) => ({ ...c, custom: true })));
+}
+
+function newSeenToday() {
+  if (S.newSeen.date !== today()) S.newSeen = { date: today(), count: 0 };
+  return S.newSeen.count;
+}
+
+let planCache = null, planKey = '';
+function plan() {
+  const key = JSON.stringify([S.settings.examDate, S.settings.planStart, S.settings.weeklyHours, S.settings.fiDiscount, today(), Object.keys(S.done).sort()]);
+  if (key !== planKey) {
+    planCache = generatePlan({ examDate: S.settings.examDate, planStart: S.settings.planStart, today: today(), weeklyHours: Number(S.settings.weeklyHours), fiDiscount: S.settings.fiDiscount, done: S.done });
+    planKey = key;
+  }
+  return planCache;
+}
+
+function activeDays() {
+  return Object.entries(S.activity).filter(([, a]) => (a.cards || 0) + (a.questions || 0) + (a.tasks || 0) > 0).map(([d]) => d);
+}
+
+function dueInfo(filter = null) {
+  const cards = allCards();
+  const q = srs.buildQueue(cards, S.reviews, { now: now(), newLimit: Number(S.settings.newPerDay) + (view.extraNew || 0), newSeenToday: newSeenToday(), filter });
+  return q;
+}
+
+function applyTheme() {
+  const t = S.settings.theme;
+  const dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1020' : '#4f46e5');
+}
+
+// ---------- Navigation ----------
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14l2 2 4-4"/></svg>',
+  cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="14" rx="2"/><path d="M7 3h13a2 2 0 0 1 2 2v11"/></svg>',
+  quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+};
+const NAV = [
+  { href: '#/', key: 'home', label: 'Übersicht', icon: ICONS.home },
+  { href: '#/plan', key: 'plan', label: 'Lernplan', icon: ICONS.plan },
+  { href: '#/karten', key: 'karten', label: 'Karten', icon: ICONS.cards },
+  { href: '#/quiz', key: 'quiz', label: 'Quiz', icon: ICONS.quiz },
+  { href: '#/einstellungen', key: 'einstellungen', label: 'Mehr', icon: ICONS.more },
+];
+
+function renderNav(active) {
+  const due = dueInfo().due.length;
+  const item = (n, cls) => `<a href="${n.href}" class="${cls} ${n.key === active ? 'active' : ''}" ${n.key === active ? 'aria-current="page"' : ''}>${n.icon}<span>${n.label}</span>${n.key === 'karten' && due ? `<span class="badge">${due > 99 ? '99+' : due}</span>` : ''}</a>`;
+  $('#tabbar').innerHTML = NAV.map((n) => item(n, '')).join('');
+  $('#sidebar-nav').innerHTML = NAV.map((n) => item(n, 'nav')).join('');
+}
+
+const ROUTES = {
+  '': ['home', viewHome],
+  plan: ['plan', viewPlan],
+  karten: ['karten', viewReview],
+  'karten/verwalten': ['karten', viewManage],
+  quiz: ['quiz', viewQuizHome],
+  'quiz/session': ['quiz', viewQuizSession],
+  mock: ['quiz', viewMock],
+  einstellungen: ['einstellungen', viewSettings],
+};
+
+function route() {
+  const path = location.hash.replace(/^#\/?/, '').split('?')[0];
+  const [key, fn] = ROUTES[path] || ROUTES[''];
+  if (path !== 'mock') stopMockTimer();
+  renderNav(key);
+  main().innerHTML = fn();
+  main().focus({ preventScroll: true });
+  afterRender(path);
+}
+
+function rerender() {
+  const y = window.scrollY;
+  route();
+  window.scrollTo(0, y);
+}
+
+function go(hash) {
+  if (location.hash === hash) rerender(); else location.hash = hash;
+  window.scrollTo(0, 0);
+}
+
+// ---------- Übersicht ----------
+function viewHome() {
+  const p = plan();
+  const t = p.totals;
+  const daysLeft = daysBetween(today(), S.settings.examDate);
+  const progress = t.totalContentHours ? t.doneHours / t.totalContentHours : 0;
+  const expected = t.totalContentHours ? t.expectedDoneHours / t.totalContentHours : 0;
+  const q = dueInfo();
+  const st = streak(activeDays(), today());
+  const wa = weightedAccuracy(S.attempts);
+  const weak = weakestTopics(S.attempts, S.reviewLog.map((r) => ({ topic: r.t, r: r.r })));
+  const week = p.weeks[p.currentWeek];
+  const statusChip = { behind: `<span class="chip">⚠︎ ${num(t.behindHours)} h Rückstand</span>`, ahead: `<span class="chip">▲ ${num(-t.behindHours)} h Vorsprung</span>`, 'on-track': '<span class="chip">✓ Im Plan</span>' }[t.status];
+  const ap = areaProgress(p, S.done);
+  const accArea = accuracyBy(S.attempts, 'area');
+  const spark = Array.from({ length: 14 }, (_, i) => { const d = addDays(today(), i - 13); const a = S.activity[d] || {}; return { d, n: (a.cards || 0) + (a.questions || 0) * 2 + (a.tasks || 0) * 5 }; });
+  const maxSpark = Math.max(1, ...spark.map((s) => s.n));
+  const deadlines = [
+    [EXAM_INFO.earlyRegistrationEnd, 'Ende Early Registration (günstiger)'],
+    [EXAM_INFO.standardRegistrationEnd, 'Ende Standard Registration'],
+    [EXAM_INFO.schedulingEnd, 'Letzter Tag für die Terminbuchung (PSI)'],
+    [S.settings.examDate, 'Prüfung FRM Part I'],
+  ].filter(([d]) => d >= today()).sort();
+
+  return `
+  <section class="card hero">
+    <div class="row between" style="align-items:center;flex-wrap:nowrap">
+      <div>
+        <div class="small muted">FRM Part I · ${fmtDE(S.settings.examDate)}</div>
+        <h1>${daysLeft > 0 ? `Noch ${daysLeft} Tage` : daysLeft === 0 ? 'Heute ist Prüfungstag – viel Erfolg!' : 'Prüfung vorbei'}</h1>
+        <div class="row" style="margin-top:8px">${statusChip}<span class="chip">Woche ${Math.min(p.currentWeek + 1, t.totalWeeks + 1)} von ${t.totalWeeks + 1}</span></div>
+      </div>
+      <div class="ring" style="--p:${Math.round(progress * 100)}" title="Stoff erledigt"><span>${Math.round(progress * 100)} %</span></div>
+    </div>
+  </section>
+
+  ${t.status === 'behind' ? `<div class="alert warn section"><div>⚠︎</div><div><strong>Du liegst ${num(t.behindHours)} Stunden hinter dem Plan.</strong> Der Plan verteilt den Rest jetzt neu: ${t.overloaded ? `nötig sind ca. <strong>${num(t.requiredWeeklyHours)} h/Woche</strong> statt ${num(S.settings.weeklyHours)} h, damit Wiederholung und Mocks bleiben.${t.requiredWeeklyHours > S.settings.weeklyHours * 1.5 ? ' Erwäge mehr Wochenstunden oder einen späteren Termin (August/November).' : ''}` : 'Mit deinen Wochenstunden passt es noch.'} <a href="#/plan">Zum Plan</a></div></div>` : ''}
+
+  <div class="grid g4 section">
+    <div class="card stat"><div class="label">Stoff erledigt</div><div class="value">${num(t.doneHours)} h</div>
+      <div class="bar" style="margin:8px 0 6px"><i style="width:${progress * 100}%"></i><span class="mark" style="left:${Math.min(100, expected * 100)}%"></span></div>
+      <div class="sub">Soll heute ${num(t.expectedDoneHours)} h · gesamt ${num(t.totalContentHours)} h</div></div>
+    <div class="card stat"><div class="label">Lernserie</div><div class="value">${st} ${st === 1 ? 'Tag' : 'Tage'}</div>
+      <div class="spark" aria-hidden="true">${spark.map((s) => `<i class="${s.n ? '' : 'zero'}" style="height:${Math.max(6, (s.n / maxSpark) * 100)}%" title="${fmtShort(s.d)}"></i>`).join('')}</div></div>
+    <a class="card stat" href="#/karten" style="text-decoration:none;color:inherit"><div class="label">Karten heute</div><div class="value">${q.due.length + q.fresh.length}</div>
+      <div class="sub">${q.due.length} fällig · ${q.fresh.length} neu · ${q.totalNew} ungesehen</div></a>
+    <div class="card stat"><div class="label">Trefferquote (gewichtet)</div><div class="value">${pct(wa.value)}</div>
+      <div class="sub">${S.attempts.length} Antworten · Abdeckung ${pct(wa.coverage)}</div></div>
+  </div>
+
+  <div class="grid g2-md section">
+    <section class="card">
+      <h2>Diese Woche <a class="btn sm ghost" href="#/plan">Ganzer Plan →</a></h2>
+      ${week ? `<div class="small muted" style="margin-bottom:6px">${fmtDE(week.start)} – ${fmtDE(week.end)} · ${num(week.plannedHours)} h geplant</div>${taskList(week.items)}` : '<div class="empty">Kein Plan.</div>'}
+    </section>
+    <section class="card">
+      <h2>Bereiche</h2>
+      <ul class="list">${AREAS.map((a) => { const x = ap.find((y) => y.area === a.id); const acc = accArea[a.id]; return `
+        <li><div class="t-body"><div class="row between"><span class="row" style="gap:8px">${areaDot(a.id)}<strong>${esc(a.short)}</strong><span class="tiny muted">${Math.round(a.weight * 100)} %</span></span>
+        <span class="small muted">${x.unitsDone}/${x.units} Einheiten · ${acc ? pct(acc.acc) + ' richtig' : 'noch kein Quiz'}</span></div>
+        <div class="bar" style="margin-top:6px"><i style="width:${x.pct * 100}%;background:var(--c-${a.id})"></i></div></div></li>`; }).join('')}</ul>
+    </section>
+  </div>
+
+  <div class="grid g2-md section">
+    <section class="card">
+      <h2>Schwächste Themen</h2>
+      ${weak.length ? `<ul class="list">${weak.map((w) => `<li>${areaDot(w.area)}<div class="t-body"><div class="t-title">${esc(w.title)}</div>
+        <div class="t-meta">${[pct(w.score) + ' Erfolg', w.quiz != null ? 'Quiz ' + pct(w.quiz) : '', w.cards != null ? 'Karten ' + pct(w.cards) : ''].filter(Boolean).join(' · ')}</div></div>
+        <button class="btn sm" data-action="quiz-topic" data-topic="${w.topic}">Üben</button></li>`).join('')}</ul>`
+        : '<div class="empty"><div class="big">🎯</div>Sobald du Karten wiederholt und Quizfragen beantwortet hast, siehst du hier deine Schwachstellen.</div>'}
+    </section>
+    <section class="card">
+      <h2>Termine</h2>
+      <ul class="list">${deadlines.map(([d, l]) => `<li><div class="t-body"><div class="t-title">${esc(l)}</div><div class="t-meta">${fmtDE(d)} · in ${daysBetween(today(), d)} Tagen</div></div></li>`).join('')}</ul>
+      <p class="tiny muted">Prüfungsfenster Part I: ${EXAM_INFO.window} (GARP). Termine ohne Gewähr – bitte auf garp.org prüfen.</p>
+    </section>
+  </div>`;
+}
+
+function taskList(items) {
+  return `<ul class="list">${items.map((it) => {
+    const done = !!S.done[it.id];
+    const checkable = it.kind !== 'exam';
+    const meta = [it.area ? `${areaDot(it.area)} ${esc(AREA_BY_ID[it.area].short)}` : '', it.hours ? `${num(it.hours)} h` : '', it.parts > 1 ? `Teil ${it.part}/${it.parts}` : '', it.kind === 'unit' ? `<a href="#/quiz" data-action="quiz-topic" data-topic="${it.unitId}">Quiz</a>` : ''].filter(Boolean).join(' · ');
+    return `<li><label class="task ${done ? 'is-done' : ''} row" style="flex:1;flex-wrap:nowrap;gap:12px">
+      ${checkable ? `<input type="checkbox" data-action="toggle-task" data-id="${it.id}" ${done ? 'checked' : ''}><span class="check"></span>` : '<span class="check" style="border-style:dashed">🎓</span>'}
+      <span class="t-body"><span class="t-title">${esc(it.title)}</span><span class="t-meta">${meta}</span></span></label></li>`;
+  }).join('')}</ul>`;
+}
+
+// ---------- Lernplan ----------
+function viewPlan() {
+  const p = plan();
+  const t = p.totals;
+  const typeLabel = { content: 'Stoff', past: 'Vergangen', buffer: 'Puffer', revision: 'Wiederholung', mock: 'Mock-Prüfungen', exam: 'Prüfung' };
+  const typeChip = { revision: 'warn', mock: 'bad', exam: 'ok', buffer: 'ok' };
+  return `
+  <div class="topbar"><h1>Lernplan</h1><span class="chip ${t.status === 'behind' ? 'bad' : t.status === 'ahead' ? 'ok' : ''}">${t.status === 'behind' ? `${num(t.behindHours)} h Rückstand` : t.status === 'ahead' ? `${num(-t.behindHours)} h Vorsprung` : 'Im Plan'}</span></div>
+  <section class="card">
+    <div class="grid g3-md">
+      <div class="field"><label for="examDate">Prüfungstermin</label><input type="date" id="examDate" value="${S.settings.examDate}" data-setting="examDate"></div>
+      <div class="field"><label for="weeklyHours">Stunden pro Woche</label><input type="number" id="weeklyHours" min="1" max="60" step="0.5" value="${S.settings.weeklyHours}" data-setting="weeklyHours" inputmode="decimal"></div>
+      <label class="switch" style="align-self:end;min-height:44px"><span><strong>Fixed-Income-Vorwissen</strong><br><span class="tiny muted">FI-Einheiten mit 60 % der Zeit</span></span><input type="checkbox" data-setting="fiDiscount" ${S.settings.fiDiscount ? 'checked' : ''}></label>
+    </div>
+    <div class="row small muted" style="margin-top:14px;gap:16px">
+      <span><strong>${t.totalWeeks + 1}</strong> Wochen</span><span><strong>${t.contentWeeks}</strong> Stoff</span><span><strong>${t.revisionWeeks}</strong> Wiederholung</span><span><strong>${t.mockWeeks}</strong> Mock</span>
+      <span><strong>${num(t.totalContentHours)} h</strong> Stoff gesamt</span><span>Plan seit ${fmtDE(S.settings.planStart)}</span>
+    </div>
+    ${t.overloaded ? `<div class="alert warn" style="margin-top:12px">Um den restlichen Stoff (${num(t.remainingHours)} h) bis zur Wiederholungsphase zu schaffen, brauchst du ca. <strong>${num(t.requiredWeeklyHours)} h pro Woche</strong>. Die kommenden Wochen sind entsprechend verdichtet.</div>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-action="restart-plan">Soll-Linie ab heute neu starten</button><span class="tiny muted">Erledigtes bleibt erhalten; nur der Vergleichsmaßstab beginnt neu.</span></div>
+  </section>
+  <div class="section">
+    ${p.weeks.map((w) => {
+      const done = w.items.filter((i) => S.done[i.id]).length;
+      const checkable = w.items.filter((i) => i.kind !== 'exam').length;
+      const isCur = w.index === p.currentWeek;
+      const open = isCur || w.index === p.currentWeek + 1;
+      return `<details class="card week ${isCur ? 'current' : ''}" ${open ? 'open' : ''} id="week-${w.index}">
+        <summary><span class="wk-head"><span class="wk-num">Woche ${w.index + 1}${isCur ? ' <span class="wk-cur">aktuell</span>' : ''}</span><span class="small muted">${fmtShort(w.start)} – ${fmtShort(w.end)}</span></span>
+        <span class="chip ${typeChip[w.type] || ''}">${typeLabel[w.type]}</span><span class="small muted wk-h">${checkable ? `${done}/${checkable}<br>` : ''}${num(w.plannedHours)} h</span></summary>
+        <div class="wk-items">${taskList(w.items)}</div></details>`;
+    }).join('')}
+  </div>`;
+}
+
+// ---------- Karteikarten ----------
+function viewReview() {
+  if (!view.review) {
+    const filter = view.areaFilter ? (c) => c.area === view.areaFilter : null;
+    const q = dueInfo(filter);
+    view.review = { queue: q.queue.map((c) => c.id), idx: 0, showBack: false, done: 0, again: 0 };
+  }
+  const r = view.review;
+  const cards = Object.fromEntries(allCards().map((c) => [c.id, c]));
+  r.queue = r.queue.filter((id) => cards[id]);
+  const counts = dueInfo(view.areaFilter ? (c) => c.area === view.areaFilter : null);
+  const stats = srs.deckStats(allCards(), S.reviews, now());
+  const seg = `<div class="seg" role="tablist">${[['', 'Alle'], ...AREAS.map((a) => [a.id, a.id])].map(([id, l]) => `<button class="${(view.areaFilter || '') === id ? 'on' : ''}" data-action="card-filter" data-area="${id}">${l}</button>`).join('')}</div>`;
+  const head = `<div class="topbar"><h1>Karteikarten</h1><a class="btn sm" href="#/karten/verwalten">Verwalten</a></div>
+    <div class="row between" style="margin-bottom:12px">${seg}<span class="small muted">${counts.due.length} fällig · ${counts.fresh.length} neu</span></div>`;
+  const card = cards[r.queue[r.idx]];
+  if (!card) {
+    const nextDue = Object.values(S.reviews).filter((s) => s.state !== 'new').map((s) => s.due).sort((a, b) => a - b).find((d) => d > now());
+    return `${head}<section class="card"><div class="empty"><div class="big">🎉</div><h2>Für heute alles erledigt</h2>
+      <p>${r.done ? `${r.done} Karten wiederholt${r.again ? `, ${r.again}× „Nochmal“` : ''}. ` : ''}${nextDue ? `Nächste Fälligkeit: ${new Date(nextDue).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.` : ''}</p>
+      ${counts.totalNew ? `<button class="btn primary" data-action="more-new">10 weitere neue Karten lernen</button>` : ''}</div></section>
+      <div class="grid g4 section">${[['Neu', stats.new], ['Lernen', stats.learning], ['Jung', stats.young], ['Gefestigt (≥ 21 T)', stats.mature]].map(([l, v]) => `<div class="card stat"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('')}</div>`;
+  }
+  const st = S.reviews[card.id] || srs.newCardState();
+  const prev = srs.previewIntervals(st, now());
+  const remaining = r.queue.length - r.idx;
+  return `${head}
+    ${topicLine(card.area, UNIT_BY_ID[card.topic]?.title || '', `${st.state === 'new' ? '<span class="chip ok">neu</span> ' : ''}noch ${remaining}`)}
+    <section class="card flash" aria-live="polite">
+      <div class="front">${R(card.front)}</div>
+      ${r.showBack ? `<div class="back">${R(card.back)}</div>` : ''}
+    </section>
+    ${r.showBack
+      ? `<div class="rate">${[[1, 'Nochmal'], [2, 'Schwer'], [3, 'Gut'], [4, 'Leicht']].map(([k, l]) => `<button class="r${k}" data-action="rate" data-r="${k}">${l}<small>${srs.formatInterval(prev[k])}</small></button>`).join('')}</div>
+         <p class="tiny muted" style="text-align:center">Tastatur: <span class="kbd">1</span>–<span class="kbd">4</span></p>`
+      : `<button class="btn primary block" style="margin-top:14px;min-height:54px" data-action="show-back">Antwort zeigen <span class="kbd" style="color:#fff;border-color:rgba(255,255,255,.5)">Leertaste</span></button>`}`;
+}
+
+function rateCard(rating) {
+  const r = view.review;
+  const id = r.queue[r.idx];
+  const card = allCards().find((c) => c.id === id);
+  if (!card) return;
+  const prev = S.reviews[id] || srs.newCardState();
+  if (prev.state === 'new') { newSeenToday(); S.newSeen.count++; }
+  const next = srs.schedule(prev, rating, now());
+  S.reviews[id] = next;
+  S.reviewLog.push({ c: id, t: card.topic, a: card.area, r: rating, ts: now() });
+  store.bumpActivity(S, 'cards');
+  r.done++;
+  if (rating === 1) r.again++;
+  if (next.state !== 'review' && next.due - now() < 20 * 60 * 1000) r.queue.push(id);
+  r.idx++;
+  r.showBack = false;
+  persist();
+  rerender();
+}
+
+// Kartenverwaltung
+function viewManage() {
+  const m = (view.manage ||= { q: '', area: '', topic: '', limit: 60, editing: null });
+  if (m.editing) return cardForm(m.editing);
+  const topics = UNITS.filter((u) => !m.area || u.area === m.area);
+  return `<div class="topbar"><h1>Karten verwalten</h1><div class="row"><a class="btn sm ghost" href="#/karten">← Lernen</a><button class="btn sm primary" data-action="new-card">+ Neue Karte</button></div></div>
+  <section class="card">
+    <div class="grid g3-md">
+      <div class="field"><label for="card-q">Suche</label><input type="search" id="card-q" placeholder="z. B. Duration, Bayes, CDS …" value="${esc(m.q)}"></div>
+      <div class="field"><label for="card-area">Bereich</label><select id="card-area"><option value="">Alle Bereiche</option>${AREAS.map((a) => `<option value="${a.id}" ${m.area === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
+      <div class="field"><label for="card-topic">Thema</label><select id="card-topic"><option value="">Alle Themen</option>${topics.map((u) => `<option value="${u.id}" ${m.topic === u.id ? 'selected' : ''}>${esc(u.title)}</option>`).join('')}</select></div>
+    </div>
+  </section>
+  <section class="card section" id="card-list">${cardListHTML()}</section>`;
+}
+
+function cardListHTML() {
+  const m = view.manage;
+  const ql = m.q.trim().toLowerCase();
+  const list = allCards().filter((c) => (!m.area || c.area === m.area) && (!m.topic || c.topic === m.topic) && (!ql || (c.front + ' ' + c.back).toLowerCase().includes(ql)));
+  const status = (c) => {
+    const st = S.reviews[c.id];
+    if (!st || st.state === 'new') return '<span class="chip">neu</span>';
+    if (srs.isDue(st, now())) return '<span class="chip warn">fällig</span>';
+    return `<span class="chip ok">in ${srs.formatInterval(st.due - now())}</span>`;
+  };
+  return `<div class="small muted" style="margin-bottom:6px">${list.length} Karten${S.customCards.length ? ` · ${S.customCards.length} eigene` : ''}</div>
+    <ul class="list">${list.slice(0, m.limit).map((c) => `<li class="card-row" data-action="edit-card" data-id="${c.id}">${areaDot(c.area)}<div class="t-body"><div class="clamp">${R(c.front)}</div><div class="t-meta">${esc(UNIT_BY_ID[c.topic]?.title || '')}${c.custom ? ' · eigene' : c.edited ? ' · bearbeitet' : ''}</div></div>${status(c)}</li>`).join('')}</ul>
+    ${list.length > m.limit ? `<button class="btn block" data-action="more-cards">Weitere ${Math.min(60, list.length - m.limit)} anzeigen</button>` : ''}`;
+}
+
+function cardForm(id) {
+  const isNew = id === 'new';
+  const c = isNew ? { area: view.manage.area || 'FRM', topic: view.manage.topic || '', front: '', back: '' } : allCards().find((x) => x.id === id);
+  if (!c) { view.manage.editing = null; return viewManage(); }
+  const topicOpts = (area) => UNITS.filter((u) => u.area === area).map((u) => `<option value="${u.id}" ${c.topic === u.id ? 'selected' : ''}>${esc(u.title)}</option>`).join('');
+  return `<div class="topbar"><h1>${isNew ? 'Neue Karte' : 'Karte bearbeiten'}</h1><button class="btn sm ghost" data-action="cancel-edit">Abbrechen</button></div>
+  <section class="card stack">
+    <div class="grid g2-md">
+      <div class="field"><label for="f-area">Bereich</label><select id="f-area">${AREAS.map((a) => `<option value="${a.id}" ${c.area === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
+      <div class="field"><label for="f-topic">Thema</label><select id="f-topic">${topicOpts(c.area)}</select></div>
+    </div>
+    <div class="field"><label for="f-front">Vorderseite (Frage)</label><textarea id="f-front" rows="3" placeholder="z. B. Formel für die Treynor Ratio?">${esc(c.front)}</textarea></div>
+    <div class="field"><label for="f-back">Rückseite (Antwort)</label><textarea id="f-back" rows="5" placeholder="Formeln mit $…$ oder $$…$$ (LaTeX), **fett** möglich">${esc(c.back)}</textarea></div>
+    <div class="field"><label>Vorschau</label><div class="preview" id="f-preview">${R(c.front)}<hr style="border:0;border-top:1px dashed var(--line)">${R(c.back)}</div></div>
+    <div class="row between">
+      <div class="row">${!isNew ? `<button class="btn danger" data-action="delete-card" data-id="${id}">Löschen</button>${S.reviews[id] ? `<button class="btn" data-action="reset-card" data-id="${id}">Fortschritt zurücksetzen</button>` : ''}` : ''}</div>
+      <button class="btn primary" data-action="save-card" data-id="${id}">Speichern</button>
+    </div>
+    <p class="tiny muted">Tipp: <code>$\\sigma\\sqrt{T}$</code> für Inline-Formeln, <code>$$…$$</code> für abgesetzte Formeln.</p>
+  </section>`;
+}
+
+// ---------- Quiz ----------
+function viewQuizHome() {
+  const qh = (view.quizHome ||= { area: '', topic: '', count: 10, weakFirst: true, mockSize: Number(S.settings.mockSize) || 50 });
+  const topics = UNITS.filter((u) => !qh.area || u.area === qh.area);
+  const byTopic = accuracyBy(S.attempts, 'topic');
+  const byArea = accuracyBy(S.attempts, 'area');
+  const qCount = (f) => QUESTIONS.filter(f).length;
+  const avail = qCount((q) => (!qh.area || q.area === qh.area) && (!qh.topic || q.topic === qh.topic));
+  const mins = Math.round(qh.mockSize * EXAM_INFO.minutes / EXAM_INFO.questions);
+  const mocks = S.mocks.slice(-5).reverse();
+  return `<div class="topbar"><h1>Quiz & Mock</h1><span class="chip">${QUESTIONS.length} Fragen</span></div>
+  <div class="grid g2-md">
+    <section class="card stack">
+      <h2>Themen-Quiz</h2>
+      <p class="small muted" style="margin:0">Sofortiges Feedback mit Lösungsweg nach jeder Frage.</p>
+      <div class="field"><label>Bereich</label><div class="seg">${[['', 'Alle'], ...AREAS.map((a) => [a.id, a.id])].map(([id, l]) => `<button class="${qh.area === id ? 'on' : ''}" data-action="qh-area" data-area="${id}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label for="qh-topic">Thema</label><select id="qh-topic"><option value="">Alle Themen${qh.area ? ' des Bereichs' : ''}</option>${topics.map((u) => `<option value="${u.id}" ${qh.topic === u.id ? 'selected' : ''}>${esc(u.title)} (${qCount((q) => q.topic === u.id)})</option>`).join('')}</select></div>
+      <div class="field"><label>Anzahl</label><div class="seg">${[5, 10, 20, 0].map((n) => `<button class="${qh.count === n ? 'on' : ''}" data-action="qh-count" data-n="${n}">${n || 'Alle'}</button>`).join('')}</div></div>
+      <label class="switch"><span>Ungesehene & falsch beantwortete zuerst</span><input type="checkbox" id="qh-weak" ${qh.weakFirst ? 'checked' : ''}></label>
+      <button class="btn primary block" data-action="start-quiz" ${avail ? '' : 'disabled'}>Quiz starten (${qh.count ? Math.min(qh.count, avail) : avail} Fragen)</button>
+    </section>
+    <section class="card stack">
+      <h2>Mock-Prüfung</h2>
+      <p class="small muted" style="margin:0">Fragen nach GARP-Gewichten gemischt, mit Zeitlimit wie im Examen (2,4 min/Frage). Auflösung erst am Ende.</p>
+      <div class="field"><label>Umfang</label><div class="seg">${[20, 50, 100].map((n) => `<button class="${qh.mockSize === n ? 'on' : ''}" data-action="qh-mock" data-n="${n}">${n} Fragen</button>`).join('')}</div></div>
+      <div class="row small muted">${Object.entries(allocateByWeight(qh.mockSize)).map(([a, n]) => `<span class="row" style="gap:5px">${areaDot(a)}${a} ${n}</span>`).join('')}<span>· ${Math.floor(mins / 60) ? Math.floor(mins / 60) + ' h ' : ''}${mins % 60} min</span></div>
+      <button class="btn primary block" data-action="start-mock">Mock starten</button>
+      ${mocks.length ? `<table><thead><tr><th>Datum</th><th class="num">Fragen</th><th class="num">Ergebnis</th><th class="num">Zeit</th></tr></thead><tbody>${mocks.map((m) => `<tr><td>${new Date(m.ts).toLocaleDateString('de-DE')}</td><td class="num">${m.n}</td><td class="num"><strong>${pct(m.correct / m.n)}</strong></td><td class="num">${Math.round(m.durationSec / 60)} min</td></tr>`).join('')}</tbody></table>` : ''}
+    </section>
+  </div>
+  <section class="card section">
+    <h2>Trefferquote je Thema</h2>
+    ${S.attempts.length ? AREAS.map((a) => `<h3 class="row" style="gap:8px;margin-top:14px">${areaDot(a.id)} ${esc(a.name)} <span class="small muted">${byArea[a.id] ? pct(byArea[a.id].acc) + ` · ${byArea[a.id].n} Antworten` : '–'}</span></h3>
+      <table><tbody>${UNITS.filter((u) => u.area === a.id).map((u) => { const x = byTopic[u.id]; return `<tr><td>${esc(u.title)}</td><td style="width:30%"><div class="bar"><i style="width:${x ? x.acc * 100 : 0}%;background:${x ? (x.acc >= 0.7 ? 'var(--ok)' : x.acc >= 0.5 ? 'var(--warn)' : 'var(--bad)') : 'transparent'}"></i></div></td><td class="num" style="width:90px">${x ? `${pct(x.acc)} <span class="tiny muted">(${x.n})</span>` : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table>`).join('')
+      : '<div class="empty">Noch keine Antworten – starte ein Quiz.</div>'}
+  </section>`;
+}
+
+function pickQuestions({ area, topic, count, weakFirst }) {
+  let pool = QUESTIONS.filter((q) => (!area || q.area === area) && (!topic || q.topic === topic));
+  pool = shuffle(pool);
+  if (weakFirst) {
+    const last = {};
+    for (const a of S.attempts) last[a.q] = a.ok;
+    const score = (q) => (last[q.id] === undefined ? 0 : last[q.id] === false ? 1 : 2);
+    pool.sort((a, b) => score(a) - score(b));
+  }
+  return count ? pool.slice(0, count) : pool;
+}
+
+function startQuiz(qs) {
+  view.quiz = { qs: qs.map((q) => q.id), idx: 0, answers: {}, order: Object.fromEntries(qs.map((q) => [q.id, shuffle([0, 1, 2, 3])])) };
+  go('#/quiz/session');
+}
+
+const QBY = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
+function optionButtons(q, order, chosen, reveal, action) {
+  return `<div class="opts">${order.map((oi, k) => {
+    let cls = '';
+    if (reveal) { if (oi === q.answer) cls = 'correct'; else if (oi === chosen) cls = 'wrong'; }
+    else if (oi === chosen) cls = 'sel';
+    return `<button class="opt ${cls}" data-action="${action}" data-oi="${oi}" ${reveal ? 'disabled' : ''}><span class="key">${'ABCD'[k]}</span><span>${R(q.options[oi])}</span></button>`;
+  }).join('')}</div>`;
+}
+
+function viewQuizSession() {
+  const z = view.quiz;
+  if (!z) return viewQuizHome();
+  if (z.idx >= z.qs.length) return quizSummary();
+  const q = QBY[z.qs[z.idx]];
+  const chosen = z.answers[q.id];
+  const reveal = chosen !== undefined;
+  return `<div class="topbar"><h1>Quiz</h1><button class="btn sm ghost" data-action="end-quiz">Beenden</button></div>
+  ${topicLine(q.area, UNIT_BY_ID[q.topic].title, `${z.idx + 1} / ${z.qs.length}`)}
+  <div class="bar" style="margin-bottom:14px"><i style="width:${(z.idx / z.qs.length) * 100}%"></i></div>
+  <section class="card">
+    <div class="q-text">${R(q.q)}</div>
+    ${optionButtons(q, z.order[q.id], chosen, reveal, 'answer')}
+    ${reveal ? `<div class="expl"><strong>${chosen === q.answer ? '✓ Richtig.' : '✗ Leider falsch.'}</strong> ${R(q.explanation)}</div>
+      <button class="btn primary block" style="margin-top:14px" data-action="next-q">${z.idx + 1 < z.qs.length ? 'Weiter' : 'Auswertung'} <span class="kbd" style="color:#fff;border-color:rgba(255,255,255,.5)">Enter</span></button>` : '<p class="tiny muted" style="margin:12px 0 0">Tastatur: <span class="kbd">A</span>–<span class="kbd">D</span> oder <span class="kbd">1</span>–<span class="kbd">4</span></p>'}
+  </section>`;
+}
+
+function quizSummary() {
+  const z = view.quiz;
+  const qs = z.qs.map((id) => QBY[id]).filter((q) => z.answers[q.id] !== undefined);
+  const ok = qs.filter((q) => z.answers[q.id] === q.answer);
+  const wrong = qs.filter((q) => z.answers[q.id] !== q.answer);
+  return `<div class="topbar"><h1>Auswertung</h1></div>
+  <section class="card"><div class="row" style="gap:18px;flex-wrap:nowrap"><div class="ring" style="--p:${qs.length ? Math.round((ok.length / qs.length) * 100) : 0}"><span>${qs.length ? Math.round((ok.length / qs.length) * 100) : 0} %</span></div>
+    <div><h2>${ok.length} von ${qs.length} richtig</h2><div class="row"><button class="btn primary" data-action="new-quiz">Neues Quiz</button>${wrong.length ? `<button class="btn" data-action="retry-wrong">Falsche wiederholen (${wrong.length})</button>` : ''}</div></div></div></section>
+  ${wrong.length ? `<section class="section"><h2>Zum Nacharbeiten</h2>${wrong.map((q) => `<div class="card" style="margin-bottom:10px"><div class="small muted row" style="gap:6px">${areaDot(q.area)} ${esc(UNIT_BY_ID[q.topic].title)}</div><div class="q-text" style="margin-top:6px">${R(q.q)}</div><div class="small"><strong>Richtig:</strong> ${R(q.options[q.answer])}</div><div class="expl">${R(q.explanation)}</div></div>`).join('')}</section>` : ''}`;
+}
+
+// ---------- Mock ----------
+function startMock(n) {
+  const alloc = allocateByWeight(n);
+  const qs = [];
+  for (const a of AREAS) qs.push(...pickQuestions({ area: a.id, count: alloc[a.id], weakFirst: false }));
+  const mixed = shuffle(qs);
+  view.mock = { qs: mixed.map((q) => q.id), idx: 0, answers: {}, flags: {}, order: Object.fromEntries(mixed.map((q) => [q.id, shuffle([0, 1, 2, 3])])), start: now(), duration: Math.round((n * EXAM_INFO.minutes * 60) / EXAM_INFO.questions), finished: false };
+  S.settings.mockSize = n; persist();
+  go('#/mock');
+}
+
+function mockRemaining() { const m = view.mock; return Math.max(0, m.duration - Math.floor((now() - m.start) / 1000)); }
+const fmtClock = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+function viewMock() {
+  const m = view.mock;
+  if (!m) return viewQuizHome();
+  if (m.finished) return mockResult();
+  const q = QBY[m.qs[m.idx]];
+  const rem = mockRemaining();
+  const answered = Object.keys(m.answers).length;
+  return `<div class="topbar"><h1>Mock-Prüfung</h1><span class="timer ${rem < 300 ? 'low' : ''}" id="mock-timer">⏱ ${fmtClock(rem)}</span></div>
+  <div class="row between small muted" style="margin-bottom:8px"><span>Frage ${m.idx + 1} / ${m.qs.length}</span><span>${answered} beantwortet</span></div>
+  <section class="card">
+    <div class="q-text">${R(q.q)}</div>
+    ${optionButtons(q, m.order[q.id], m.answers[q.id], false, 'mock-answer')}
+    <div class="mock-nav">
+      <button class="btn" data-action="mock-prev" ${m.idx === 0 ? 'disabled' : ''}>← Zurück</button>
+      <button class="btn ${m.flags[q.id] ? 'flagged' : ''}" data-action="mock-flag" title="Zum späteren Prüfen markieren">⚑ ${m.flags[q.id] ? 'Markiert' : 'Markieren'}</button>
+      ${m.idx + 1 < m.qs.length ? '<button class="btn primary" data-action="mock-next">Weiter →</button>' : '<button class="btn primary" data-action="mock-submit">Abgeben</button>'}
+    </div>
+  </section>
+  <section class="card section"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">Übersicht</h3><button class="btn sm danger" data-action="mock-submit">Prüfung abgeben</button></div>
+    <div class="qnav">${m.qs.map((id, i) => `<button class="${m.answers[id] !== undefined ? 'ans' : ''} ${i === m.idx ? 'cur' : ''} ${m.flags[id] ? 'flag' : ''}" data-action="mock-goto" data-i="${i}">${i + 1}</button>`).join('')}</div></section>`;
+}
+
+function finishMock() {
+  const m = view.mock;
+  if (!m || m.finished) return;
+  m.finished = true;
+  m.durationSec = Math.min(m.duration, Math.round((now() - m.start) / 1000));
+  let correct = 0;
+  const byArea = {};
+  for (const id of m.qs) {
+    const q = QBY[id];
+    const ok = m.answers[id] === q.answer;
+    if (ok) correct++;
+    const x = (byArea[q.area] ||= { n: 0, ok: 0 }); x.n++; if (ok) x.ok++;
+    S.attempts.push({ q: id, topic: q.topic, area: q.area, ok, ts: now(), m: 'mock' });
+  }
+  store.bumpActivity(S, 'questions', m.qs.length);
+  S.mocks.push({ ts: now(), n: m.qs.length, correct, durationSec: m.durationSec, byArea });
+  m.reviewIdx = null;
+  persist(true);
+  stopMockTimer();
+}
+
+function mockResult() {
+  const m = view.mock;
+  const res = S.mocks[S.mocks.length - 1];
+  const score = res.correct / res.n;
+  if (m.reviewIdx != null) {
+    const q = QBY[m.qs[m.reviewIdx]];
+    return `<div class="topbar"><h1>Frage ${m.reviewIdx + 1}</h1><button class="btn sm ghost" data-action="mock-review-close">← Zur Auswertung</button></div>
+      <section class="card"><div class="small muted row" style="gap:6px;margin-bottom:6px">${areaDot(q.area)} ${esc(UNIT_BY_ID[q.topic].title)}</div><div class="q-text">${R(q.q)}</div>
+      ${optionButtons(q, m.order[q.id], m.answers[q.id], true, 'noop')}${m.answers[q.id] === undefined ? '<p class="small muted">Nicht beantwortet.</p>' : ''}<div class="expl">${R(q.explanation)}</div>
+      <div class="row between" style="margin-top:12px"><button class="btn" data-action="mock-review" data-i="${m.reviewIdx - 1}" ${m.reviewIdx === 0 ? 'disabled' : ''}>←</button><button class="btn" data-action="mock-review" data-i="${m.reviewIdx + 1}" ${m.reviewIdx + 1 >= m.qs.length ? 'disabled' : ''}>→</button></div></section>`;
+  }
+  return `<div class="topbar"><h1>Mock-Auswertung</h1><a class="btn sm" href="#/quiz">Zum Quiz</a></div>
+  <section class="card"><div class="row" style="gap:18px;flex-wrap:nowrap"><div class="ring" style="--p:${Math.round(score * 100)}"><span>${Math.round(score * 100)} %</span></div>
+    <div><h2>${res.correct} von ${res.n} richtig</h2><div class="small muted">Zeit: ${Math.round(res.durationSec / 60)} von ${Math.round(m.duration / 60)} min</div>
+    <div class="small" style="margin-top:6px">${score >= 0.7 ? '<span class="chip ok">Solide – weiter so</span>' : score >= 0.55 ? '<span class="chip warn">Grenzbereich – Schwächen gezielt üben</span>' : '<span class="chip bad">Noch Lücken – Themen nacharbeiten</span>'}</div>
+    <div class="tiny muted" style="margin-top:6px">GARP veröffentlicht keine feste Bestehensgrenze; ≥ 70 % in Übungsprüfungen gilt als gute Orientierung.</div></div></div></section>
+  <section class="card section"><h2>Nach Bereich</h2><table><thead><tr><th>Bereich</th><th class="num">Gewicht</th><th class="num">Richtig</th><th class="num">Quote</th></tr></thead><tbody>
+    ${AREAS.map((a) => { const x = res.byArea[a.id] || { n: 0, ok: 0 }; return `<tr><td>${areaDot(a.id)} ${esc(a.short)}</td><td class="num">${Math.round(a.weight * 100)} %</td><td class="num">${x.ok}/${x.n}</td><td class="num"><strong>${x.n ? pct(x.ok / x.n) : '–'}</strong></td></tr>`; }).join('')}</tbody></table></section>
+  <section class="card section"><h2>Alle Fragen</h2><p class="small muted">Antippen für Lösung und Erklärung.</p>
+    <div class="qnav">${m.qs.map((id, i) => `<button class="${m.answers[id] === QBY[id].answer ? 'ok' : 'no'}" data-action="mock-review" data-i="${i}">${i + 1}</button>`).join('')}</div></section>`;
+}
+
+function stopMockTimer() { if (mockTimer) { clearInterval(mockTimer); mockTimer = null; } }
+function startMockTimer() {
+  stopMockTimer();
+  mockTimer = setInterval(() => {
+    const el = $('#mock-timer');
+    if (!view.mock || view.mock.finished) return stopMockTimer();
+    const rem = mockRemaining();
+    if (el) { el.textContent = `⏱ ${fmtClock(rem)}`; el.classList.toggle('low', rem < 300); }
+    if (rem <= 0) { finishMock(); toast('Zeit abgelaufen – Prüfung abgegeben'); rerender(); }
+  }, 1000);
+}
+
+// ---------- Einstellungen ----------
+function viewSettings() {
+  const stats = srs.deckStats(allCards(), S.reviews, now());
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return `<div class="topbar"><h1>Einstellungen</h1><span class="chip">v${APP_VERSION}</span></div>
+  <section class="card stack">
+    <h2>Lernplan</h2>
+    <div class="grid g2-md">
+      <div class="field"><label for="s-exam">Prüfungstermin</label><input type="date" id="s-exam" value="${S.settings.examDate}" data-setting="examDate"></div>
+      <div class="field"><label for="s-start">Planbeginn (Soll-Linie)</label><input type="date" id="s-start" value="${S.settings.planStart}" data-setting="planStart"></div>
+      <div class="field"><label for="s-hours">Stunden pro Woche</label><input type="number" id="s-hours" min="1" max="60" step="0.5" value="${S.settings.weeklyHours}" data-setting="weeklyHours"></div>
+      <div class="field"><label for="s-new">Neue Karten pro Tag</label><input type="number" id="s-new" min="0" max="100" value="${S.settings.newPerDay}" data-setting="newPerDay"></div>
+    </div>
+    <label class="switch"><span><strong>Fixed-Income-Vorwissen anrechnen</strong><br><span class="tiny muted">Zinsen, Swaps, Bond-Pricing, Duration, MBS: 60 % der Standardzeit</span></span><input type="checkbox" data-setting="fiDiscount" ${S.settings.fiDiscount ? 'checked' : ''}></label>
+  </section>
+  <section class="card stack section">
+    <h2>Darstellung</h2>
+    <div class="seg">${[['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => `<button class="${S.settings.theme === k ? 'on' : ''}" data-action="theme" data-theme="${k}">${l}</button>`).join('')}</div>
+  </section>
+  <section class="card stack section">
+    <h2>Daten</h2>
+    <p class="small muted" style="margin:0">Alles bleibt lokal auf diesem Gerät (localStorage), es gibt keinen Server. Für einen Gerätewechsel (iPhone ↔ Mac) exportieren und dort importieren.</p>
+    <div class="row"><button class="btn" data-action="export">Export (JSON)</button><label class="btn" for="import-file">Import (JSON)</label><input type="file" id="import-file" accept="application/json,.json" class="hide"><button class="btn danger" data-action="reset">Alles zurücksetzen</button></div>
+    <div class="small muted">${stats.total} Karten (${S.customCards.length} eigene) · ${stats.total - stats.new} gelernt · ${S.attempts.length} Quiz-Antworten · ${S.mocks.length} Mocks · ${Object.keys(S.done).length} erledigte Planpunkte</div>
+  </section>
+  <section class="card stack section">
+    <h2>Installieren & offline</h2>
+    ${standalone ? '<div class="alert ok">✓ Als App installiert.</div>' : `<p class="small" style="margin:0"><strong>iPhone/iPad:</strong> In Safari auf <em>Teilen</em> → <em>Zum Home-Bildschirm</em>. <strong>Mac:</strong> In Safari <em>Ablage → Zum Dock hinzufügen</em>.</p>`}
+    <p class="small muted" style="margin:0">Nach dem ersten Laden funktioniert die App komplett ohne Internet. Status: <span id="sw-status">${'serviceWorker' in navigator ? 'wird geprüft …' : 'nicht unterstützt'}</span></p>
+  </section>
+  <section class="card stack section">
+    <h2>Über</h2>
+    <p class="small" style="margin:0">Lern-App für GARP FRM Part I (Gewichte: Foundations 20 %, Quant 20 %, Markets & Products 30 %, Valuation & Risk Models 30 %). ${CARDS.length} Karteikarten und ${QUESTIONS.length} eigene Übungsfragen im FRM-Stil – keine offiziellen GARP-Materialien. Spaced Repetition nach SM-2. Formeln mit KaTeX (lokal eingebunden).</p>
+    <p class="tiny muted" style="margin:0">FRM® und GARP® sind eingetragene Marken der Global Association of Risk Professionals; diese App ist nicht mit GARP verbunden.</p>
+  </section>`;
+}
+
+// ---------- Ereignisse ----------
+function afterRender(path) {
+  if (path === 'mock' && view.mock && !view.mock.finished) startMockTimer();
+  if (path === 'einstellungen' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then((r) => { const el = $('#sw-status'); if (el) el.textContent = r?.active ? 'bereit für Offline-Nutzung ✓' : 'wird eingerichtet …'; });
+  }
+}
+
+function setSetting(key, value) {
+  if (key === 'weeklyHours') { const v = Number(String(value).replace(',', '.')); if (!(v > 0 && v <= 60)) return toast('Bitte 1–60 Stunden angeben'); value = v; }
+  if (key === 'newPerDay') { value = Math.max(0, Math.min(100, Math.round(Number(value) || 0))); }
+  if ((key === 'examDate' || key === 'planStart') && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  if (key === 'examDate' && value <= today()) return toast('Der Prüfungstermin muss in der Zukunft liegen');
+  S.settings[key] = value;
+  persist();
+  rerender();
+  toast('Gespeichert – Plan aktualisiert');
+}
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.setting) return setSetting(t.dataset.setting, t.type === 'checkbox' ? t.checked : t.value);
+  if (t.dataset.action === 'toggle-task') {
+    const id = t.dataset.id;
+    if (t.checked) { S.done[id] = today(); store.bumpActivity(S, 'tasks'); } else delete S.done[id];
+    persist(); rerender();
+    if (t.checked) toast('Erledigt ✓');
+    return;
+  }
+  if (t.id === 'card-area') { view.manage.area = t.value; view.manage.topic = ''; return rerender(); }
+  if (t.id === 'card-topic') { view.manage.topic = t.value; $('#card-list').innerHTML = cardListHTML(); return; }
+  if (t.id === 'f-area') { const sel = $('#f-topic'); sel.innerHTML = UNITS.filter((u) => u.area === t.value).map((u) => `<option value="${u.id}">${esc(u.title)}</option>`).join(''); return; }
+  if (t.id === 'qh-topic') { view.quizHome.topic = t.value; return rerender(); }
+  if (t.id === 'qh-weak') { view.quizHome.weakFirst = t.checked; return; }
+  if (t.id === 'import-file' && t.files[0]) {
+    t.files[0].text().then((txt) => {
+      try {
+        const next = store.importJSON(txt);
+        if (!confirm('Aktuelle Daten durch die Sicherung ersetzen?')) return;
+        S = next; persist(true); applyTheme(); view = {}; rerender(); toast('Import erfolgreich');
+      } catch (err) { alert('Import fehlgeschlagen: ' + err.message); }
+    });
+  }
+});
+
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'card-q') { view.manage.q = t.value; view.manage.limit = 60; $('#card-list').innerHTML = cardListHTML(); }
+  if (t.id === 'f-front' || t.id === 'f-back') $('#f-preview').innerHTML = `${R($('#f-front').value)}<hr style="border:0;border-top:1px dashed var(--line)">${R($('#f-back').value)}`;
+});
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.tagName === 'INPUT') return;
+  const a = el.dataset.action;
+  const handlers = {
+    'show-back': () => { view.review.showBack = true; rerender(); },
+    rate: () => rateCard(Number(el.dataset.r)),
+    'card-filter': () => { view.areaFilter = el.dataset.area || null; view.review = null; rerender(); },
+    'more-new': () => { view.extraNew = (view.extraNew || 0) + 10; view.review = null; rerender(); },
+    'new-card': () => { view.manage.editing = 'new'; rerender(); window.scrollTo(0, 0); },
+    'edit-card': () => { view.manage.editing = el.dataset.id; rerender(); window.scrollTo(0, 0); },
+    'cancel-edit': () => { view.manage.editing = null; rerender(); },
+    'more-cards': () => { view.manage.limit += 60; $('#card-list').innerHTML = cardListHTML(); },
+    'save-card': () => {
+      const id = el.dataset.id;
+      const data = { area: $('#f-area').value, topic: $('#f-topic').value, front: $('#f-front').value.trim(), back: $('#f-back').value.trim() };
+      if (!data.front || !data.back) return toast('Vorder- und Rückseite ausfüllen');
+      if (id === 'new') S.customCards.push({ id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data, created: new Date().toISOString() });
+      else if (id.startsWith('u_')) Object.assign(S.customCards.find((c) => c.id === id), data);
+      else S.editedCards[id] = data;
+      persist(); view.manage.editing = null; rerender(); toast('Karte gespeichert');
+    },
+    'delete-card': () => {
+      const id = el.dataset.id;
+      if (!confirm('Karte wirklich löschen?')) return;
+      if (id.startsWith('u_')) S.customCards = S.customCards.filter((c) => c.id !== id); else S.hiddenCards[id] = true;
+      delete S.reviews[id];
+      persist(); view.manage.editing = null; rerender(); toast('Karte gelöscht');
+    },
+    'reset-card': () => { delete S.reviews[el.dataset.id]; persist(); rerender(); toast('Fortschritt zurückgesetzt'); },
+    'qh-area': () => { view.quizHome.area = el.dataset.area; view.quizHome.topic = ''; rerender(); },
+    'qh-count': () => { view.quizHome.count = Number(el.dataset.n); rerender(); },
+    'qh-mock': () => { view.quizHome.mockSize = Number(el.dataset.n); rerender(); },
+    'start-quiz': () => startQuiz(pickQuestions(view.quizHome)),
+    'quiz-topic': () => { e.preventDefault(); const u = UNIT_BY_ID[el.dataset.topic]; view.quizHome = { ...(view.quizHome || { count: 10, weakFirst: true, mockSize: 50 }), area: u.area, topic: u.id }; startQuiz(pickQuestions({ area: u.area, topic: u.id, count: 10, weakFirst: true })); },
+    answer: () => {
+      const z = view.quiz; const q = QBY[z.qs[z.idx]];
+      if (z.answers[q.id] !== undefined) return;
+      const oi = Number(el.dataset.oi);
+      z.answers[q.id] = oi;
+      S.attempts.push({ q: q.id, topic: q.topic, area: q.area, ok: oi === q.answer, ts: now(), m: 'quiz' });
+      store.bumpActivity(S, 'questions');
+      persist(); rerender();
+    },
+    'next-q': () => { view.quiz.idx++; rerender(); window.scrollTo(0, 0); },
+    'end-quiz': () => { view.quiz.qs = view.quiz.qs.slice(0, view.quiz.idx + (view.quiz.answers[view.quiz.qs[view.quiz.idx]] !== undefined ? 1 : 0)); view.quiz.idx = view.quiz.qs.length; rerender(); },
+    'new-quiz': () => { view.quiz = null; go('#/quiz'); },
+    'retry-wrong': () => { const z = view.quiz; startQuiz(z.qs.map((id) => QBY[id]).filter((q) => z.answers[q.id] !== undefined && z.answers[q.id] !== q.answer)); },
+    'start-mock': () => startMock(view.quizHome.mockSize),
+    'mock-answer': () => { const m = view.mock; m.answers[m.qs[m.idx]] = Number(el.dataset.oi); rerender(); },
+    'mock-next': () => { view.mock.idx = Math.min(view.mock.qs.length - 1, view.mock.idx + 1); rerender(); window.scrollTo(0, 0); },
+    'mock-prev': () => { view.mock.idx = Math.max(0, view.mock.idx - 1); rerender(); window.scrollTo(0, 0); },
+    'mock-goto': () => { view.mock.idx = Number(el.dataset.i); rerender(); window.scrollTo(0, 0); },
+    'mock-flag': () => { const m = view.mock; const id = m.qs[m.idx]; m.flags[id] = !m.flags[id]; rerender(); },
+    'mock-submit': () => {
+      const m = view.mock; const open = m.qs.length - Object.keys(m.answers).length;
+      if (!confirm(open ? `${open} Fragen sind unbeantwortet. Trotzdem abgeben?` : 'Prüfung abgeben?')) return;
+      finishMock(); rerender(); window.scrollTo(0, 0);
+    },
+    'mock-review': () => { view.mock.reviewIdx = Number(el.dataset.i); rerender(); window.scrollTo(0, 0); },
+    'mock-review-close': () => { view.mock.reviewIdx = null; rerender(); },
+    'restart-plan': () => { if (!confirm('Soll-Linie ab heute neu starten? Erledigte Einheiten bleiben erhalten.')) return; S.settings.planStart = today(); persist(); rerender(); toast('Plan neu ausgerichtet'); },
+    theme: () => { S.settings.theme = el.dataset.theme; persist(); applyTheme(); rerender(); },
+    export: () => {
+      const blob = new Blob([store.exportJSON(S)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = Object.assign(document.createElement('a'), { href: url, download: `frm-lern-app-${today()}.json` });
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Export erstellt');
+    },
+    reset: () => { if (!confirm('Wirklich ALLE Daten löschen? (Vorher exportieren!)')) return; S = store.defaultState(); persist(true); view = {}; applyTheme(); go('#/'); toast('Zurückgesetzt'); },
+    noop: () => {},
+  };
+  handlers[a]?.();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const path = location.hash.replace(/^#\/?/, '');
+  if (path === 'karten' && view.review) {
+    const r = view.review;
+    if (!r.queue[r.idx]) return;
+    if (!r.showBack && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); r.showBack = true; rerender(); }
+    else if (r.showBack && ['1', '2', '3', '4'].includes(e.key)) rateCard(Number(e.key));
+  } else if (path === 'quiz/session' && view.quiz && view.quiz.idx < view.quiz.qs.length) {
+    const k = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+    const z = view.quiz; const q = QBY[z.qs[z.idx]];
+    if (k !== undefined && z.answers[q.id] === undefined) document.querySelectorAll('.opt')[k]?.click();
+    else if (e.key === 'Enter' && z.answers[q.id] !== undefined) { e.preventDefault(); $('[data-action="next-q"]')?.click(); }
+  } else if (path === 'mock' && view.mock && !view.mock.finished) {
+    const k = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+    if (k !== undefined) document.querySelectorAll('.opt')[k]?.click();
+    else if (e.key === 'ArrowRight') $('[data-action="mock-next"]')?.click();
+    else if (e.key === 'ArrowLeft') $('[data-action="mock-prev"]')?.click();
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  const path = location.hash.replace(/^#\/?/, '');
+  if (path === 'karten') view.review = null;
+  if (path !== 'karten/verwalten' && view.manage) view.manage.editing = null;
+  route();
+  window.scrollTo(0, 0);
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(true); });
+
+// ---------- Start ----------
+applyTheme();
+route();
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW-Registrierung fehlgeschlagen', err)));
+}
+window.__frm = { get state() { return S; }, plan, version: APP_VERSION };
