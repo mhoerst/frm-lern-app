@@ -1,0 +1,427 @@
+{
+ "neue_rechenfragen_verifiziert": 369,
+ "verwerfen": [
+  {
+   "vorlage": "frm_treynor",
+   "grund": "Hauptrechnung 0.05625 ≠ Gegenprobe 0.05625000000000001",
+   "frage": "Portfolio: Rendite 10 %, Beta 1,6, risikofreier Zins 1 %. Treynor Ratio?"
+  }
+ ],
+ "vorlagen": {
+  "frm_capm": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "frm_sharpe": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "frm_treynor": {
+   "ok": 5,
+   "dropped": 1
+  },
+  "frm_jensen": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_ir": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_te": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_m2": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_pvol": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "frm_minvar": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_beta": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_el": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "frm_ul": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_hedge": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "frm_raroc": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "frm_apt": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "frm_pbeta": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "qa_bayes": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "qa_binom": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "qa_binom_ge": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_pois": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "qa_normp": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "qa_normq": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ci": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_tstat": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ztest": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_disc": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_corr": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_varlin": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ols": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_r2": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_adjr2": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ewma": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_garch": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ar1": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ar1v": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_ma1": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_n": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_logret": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_lognorm": {
+   "ok": 3,
+   "dropped": 0
+  },
+  "qa_cheb": {
+   "ok": 2,
+   "dropped": 0
+  },
+  "fmp_fwd": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_fwdinc": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_fwdq": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_fx": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_carry": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_fvalue": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_cont": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_fwdrate": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_fra": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_fut": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_swap": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_swapv": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_bill": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_accr": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_pcp": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_bull": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_strad": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_pprot": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_futh": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_basis": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_margin": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_cross": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_smm": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_psa": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_mort": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "fmp_bal": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_asian": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "fmp_lookb": {
+   "ok": 2,
+   "dropped": 0
+  },
+  "fmp_bound": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_var1": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_var2": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_es": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_hist": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_hes": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_ewma": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_btest": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_bprice": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_ytm": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_dur": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_dv01": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_dc": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_boot": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_bin1": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_bin2": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_bsm": {
+   "ok": 6,
+   "dropped": 0
+  },
+  "vrm_delta": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_gamma": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_vega": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_dh": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_gh": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_vas": {
+   "ok": 5,
+   "dropped": 0
+  },
+  "vrm_cap": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_mig": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_surv": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_hazard": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_op": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_bia": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_comp": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_lvar": {
+   "ok": 4,
+   "dropped": 0
+  },
+  "vrm_cva": {
+   "ok": 4,
+   "dropped": 0
+  }
+ },
+ "neue_fragen_je_bereich": {
+  "FRM": 100,
+  "QA": 100,
+  "FMP": 150,
+  "VRM": 150
+ },
+ "neue_karten_je_bereich": {
+  "FRM": 54,
+  "QA": 48,
+  "FMP": 66,
+  "VRM": 70
+ },
+ "karten_gesamt": 499,
+ "fragen_gesamt": 658,
+ "part2_karten": 50
+}
