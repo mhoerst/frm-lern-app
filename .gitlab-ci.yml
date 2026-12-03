@@ -1,0 +1,28 @@
+# FRM-Lern-App: Tests ausführen und die statische PWA über GitLab Pages veröffentlichen.
+stages:
+  - test
+  - deploy
+
+test:
+  stage: test
+  image: node:22-alpine
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+    - npm test
+
+pages:
+  stage: deploy
+  image: alpine:3.20
+  needs: [test]
+  script:
+    - test -f public/index.html
+    - echo "Veröffentliche $(find public -type f | wc -l) Dateien"
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

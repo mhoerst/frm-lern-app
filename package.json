@@ -1,0 +1,20 @@
+{
+  "name": "frm-lern-app",
+  "version": "1.0.0",
+  "description": "FRM Part I Lern-App (PWA)",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "content": "python3 tools/build_content.py",
+    "e2e": "node tests/e2e/run.mjs",
+    "serve": "python3 -m http.server -d public 8080"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "devDependencies": {
+    "katex": "^0.16.47",
+    "playwright-core": "^1.65.2"
+  },
+  "private": true
+}
