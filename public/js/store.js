@@ -29,6 +29,7 @@ export function defaultState(today = localISODate()) {
     activity: {},
     newSeen: { date: today, count: 0 },
     mocks: [],
+    activeMock: null,
     createdAt: new Date().toISOString(),
   };
 }
@@ -44,6 +45,7 @@ export function normalizeState(raw, today = localISODate()) {
   s.settings.weeklyHours = h > 0 && h <= 80 ? h : d.settings.weeklyHours;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.settings.examDate)) s.settings.examDate = d.settings.examDate;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.settings.planStart)) s.settings.planStart = d.settings.planStart;
+  if (!s.activeMock || typeof s.activeMock !== 'object' || !Array.isArray(s.activeMock.qs) || !s.activeMock.answers) s.activeMock = null;
   s.version = SCHEMA_VERSION;
   return s;
 }

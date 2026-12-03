@@ -1,6 +1,10 @@
 import { AREAS, UNITS, AREA_BY_ID, UNIT_BY_ID, EXAM_INFO } from './curriculum.js';
 import { CARDS, QUESTIONS } from './data/content.js';
 import { PART2_CARDS, PART2_SECTIONS } from './data/part2.js';
+import { MOCKS } from './data/mocks.js';
+import { FORMULAS } from './data/formulas.js';
+import * as mockLib from './mock.js';
+import { searchFormulas, formulasForCard } from './formulas.js';
 import * as learn from './learning.js';
 import * as srs from './srs.js';
 import { generatePlan, areaProgress, localISODate, parseDate, addDays } from './plan.js';
@@ -8,7 +12,7 @@ import { weightedAccuracy, streak, weakestTopics, accuracyBy, allocateByWeight, 
 import * as store from './store.js';
 import { renderRich, escapeHtml as esc } from './richtext.js';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const R = (s) => renderRich(s, window.katex);
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = () => $('#main');
@@ -111,6 +115,7 @@ const ROUTES = {
   quiz: ['quiz', viewQuizHome],
   'quiz/session': ['quiz', viewQuizSession],
   mock: ['quiz', viewMock],
+  formeln: ['karten', viewFormulas],
   einstellungen: ['einstellungen', viewSettings],
   part2: ['einstellungen', viewPart2],
   lernen: ['einstellungen', viewLernen],
@@ -118,7 +123,8 @@ const ROUTES = {
 
 function route() {
   const path = location.hash.replace(/^#\/?/, '').split('?')[0];
-  const [key, fn] = ROUTES[path] || ROUTES[''];
+  const [key, fn] = path.startsWith('karte/') ? ['karten', () => viewCard(decodeURIComponent(path.slice(6)))] : (ROUTES[path] || ROUTES['']);
+  if (path === 'formeln') parseFormulaQuery();
   if (path !== 'mock') stopMockTimer();
   renderNav(key);
   main().innerHTML = fn();
@@ -279,7 +285,7 @@ function viewReview() {
   const counts = dueInfo(view.areaFilter ? (c) => c.area === view.areaFilter : null);
   const stats = srs.deckStats(allCards(), S.reviews, now());
   const seg = `<div class="seg" role="tablist">${[['', 'Alle'], ...AREAS.map((a) => [a.id, a.id])].map(([id, l]) => `<button class="${(view.areaFilter || '') === id ? 'on' : ''}" data-action="card-filter" data-area="${id}">${l}</button>`).join('')}</div>`;
-  const head = `<div class="topbar"><h1>Karteikarten</h1><div class="row"><a class="btn sm ghost" href="#/part2">Part 2 Vorschau</a><a class="btn sm" href="#/karten/verwalten">Verwalten</a></div></div>
+  const head = `<div class="topbar"><h1>Karteikarten</h1><div class="row"><a class="btn sm ghost" href="#/formeln">Formeln</a><a class="btn sm ghost" href="#/part2">Part 2 Vorschau</a><a class="btn sm" href="#/karten/verwalten">Verwalten</a></div></div>
     <div class="row between" style="margin-bottom:12px">${seg}<span class="small muted">${counts.due.length} fällig · ${counts.fresh.length} neu</span></div>`;
   const card = cards[r.queue[r.idx]];
   if (!card) {
@@ -393,7 +399,7 @@ function viewQuizHome() {
   const avail = qCount((q) => (!qh.area || q.area === qh.area) && (!qh.topic || q.topic === qh.topic));
   const mins = Math.round(qh.mockSize * EXAM_INFO.minutes / EXAM_INFO.questions);
   const mocks = S.mocks.slice(-5).reverse();
-  return `<div class="topbar"><h1>Quiz & Mock</h1><span class="chip">${QUESTIONS.length} Fragen</span></div>
+  return `<div class="topbar"><h1>Quiz & Mock</h1><div class="row"><a class="btn sm ghost" href="#/formeln">Formelsammlung</a><span class="chip">${QUESTIONS.length} Fragen</span></div></div>
   <div class="grid g2-md">
     <section class="card stack">
       <h2>Themen-Quiz</h2>
@@ -411,9 +417,10 @@ function viewQuizHome() {
       <div class="field"><label>Umfang</label><div class="seg">${[20, 50, 100].map((n) => `<button class="${qh.mockSize === n ? 'on' : ''}" data-action="qh-mock" data-n="${n}">${n} Fragen</button>`).join('')}</div></div>
       <div class="row small muted">${Object.entries(allocateByWeight(qh.mockSize)).map(([a, n]) => `<span class="row" style="gap:5px">${areaDot(a)}${a} ${n}</span>`).join('')}<span>· ${Math.floor(mins / 60) ? Math.floor(mins / 60) + ' h ' : ''}${mins % 60} min</span></div>
       <button class="btn primary block" data-action="start-mock">Mock starten</button>
-      ${mocks.length ? `<table><thead><tr><th>Datum</th><th class="num">Fragen</th><th class="num">Ergebnis</th><th class="num">Zeit</th></tr></thead><tbody>${mocks.map((m) => `<tr><td>${new Date(m.ts).toLocaleDateString('de-DE')}</td><td class="num">${m.n}</td><td class="num"><strong>${pct(m.correct / m.n)}</strong></td><td class="num">${Math.round(m.durationSec / 60)} min</td></tr>`).join('')}</tbody></table>` : ''}
+      ${mocks.length ? `<table><thead><tr><th>Datum</th><th class="num">Fragen</th><th class="num">Ergebnis</th><th class="num">Zeit</th></tr></thead><tbody>${mocks.map((m) => `<tr><td>${new Date(m.ts).toLocaleDateString('de-DE')}${m.title ? ` <span class="tiny muted">${esc(m.title)}</span>` : ''}</td><td class="num">${m.n}</td><td class="num"><strong>${pct(m.correct / m.n)}</strong></td><td class="num">${Math.round(m.durationSec / 60)} min</td></tr>`).join('')}</tbody></table>` : ''}
     </section>
   </div>
+  ${fixedMocksCard()}
   ${sleepCard()}
   ${calibrationCard()}
   <section class="card section">
@@ -422,6 +429,20 @@ function viewQuizHome() {
       <table><tbody>${UNITS.filter((u) => u.area === a.id).map((u) => { const x = byTopic[u.id]; return `<tr><td>${esc(u.title)}</td><td style="width:30%"><div class="bar"><i style="width:${x ? x.acc * 100 : 0}%;background:${x ? (x.acc >= 0.7 ? 'var(--ok)' : x.acc >= 0.5 ? 'var(--warn)' : 'var(--bad)') : 'transparent'}"></i></div></td><td class="num" style="width:90px">${x ? `${pct(x.acc)} <span class="tiny muted">(${x.n})</span>` : '<span class="muted">–</span>'}</td></tr>`; }).join('')}</tbody></table>`).join('')
       : '<div class="empty">Noch keine Antworten – starte ein Quiz.</div>'}
   </section>`;
+}
+
+function fixedMocksCard() {
+  const act = S.activeMock;
+  const best = (id) => S.mocks.filter((m) => m.mockId === id).reduce((b, m) => Math.max(b, m.correct / m.n), -1);
+  const tiles = MOCKS.map((mk) => {
+    const running = act && act.id === mk.id; const b = best(mk.id);
+    const status = running ? `<span class="chip warn">läuft · noch ${fmtClock(mockLib.remainingSec(act, now()))}</span>` : b >= 0 ? `<span class="chip ${b >= 0.7 ? 'ok' : b >= 0.55 ? 'warn' : 'bad'}">Bestwert ${pct(b)}</span>` : '<span class="chip">neu</span>';
+    return `<div class="mock-tile"><div class="row between"><strong>${esc(mk.title)}</strong>${status}</div><div class="tiny muted">${mk.qs.length} Fragen · 4 h · ${S.mocks.filter((m) => m.mockId === mk.id).length}× abgelegt</div>
+      <button class="btn ${running ? 'primary' : ''} block" data-action="start-fixed" data-id="${mk.id}">${running ? 'Fortsetzen' : 'Starten'}</button></div>`;
+  }).join('');
+  return `<section class="card section" id="fixed-mocks"><h2>Prüfungssimulation: 4 feste Mocks</h2>
+    <p class="small muted" style="margin:0 0 10px">Je 100 Fragen in 4 Stunden, wie im Part-I-Examen: Foundations 20 · Quant 20 · Markets & Products 30 · Valuation & Risk Models 30. Die Mocks überschneiden sich nicht. Kein Feedback bis zur Abgabe. Danach: Auswertung nach Bereich und Thema, und die schwachen Themen rutschen automatisch in deine Kartenwiederholung.</p>
+    <div class="mock-grid">${tiles}</div></section>`;
 }
 
 function sleepCard() {
@@ -512,17 +533,31 @@ function startMock(n) {
   go('#/mock');
 }
 
-function mockRemaining() { const m = view.mock; return Math.max(0, m.duration - Math.floor((now() - m.start) / 1000)); }
+function startFixedMock(id) {
+  const mk = MOCKS.find((x) => x.id === id);
+  if (!mk) return;
+  if (S.activeMock && S.activeMock.id !== id && !confirm('Eine andere Prüfung läuft noch. Sie wird verworfen, wenn du diese startest. Fortfahren?')) return;
+  if (!S.activeMock || S.activeMock.id !== id) {
+    S.activeMock = { id, title: mk.title, qs: mk.qs.slice(), idx: 0, answers: {}, flags: {}, order: Object.fromEntries(mk.qs.map((q) => [q, shuffle([0, 1, 2, 3])])), start: now(), duration: EXAM_INFO.minutes * 60, finished: false };
+  }
+  view.mock = S.activeMock;
+  persist(true);
+  go('#/mock');
+}
+
+function mockRemaining() { const m = view.mock; return mockLib.remainingSec(m, now()); }
 const fmtClock = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
 function viewMock() {
+  if (!view.mock && S.activeMock) view.mock = S.activeMock;   // laufende Prüfung nach Neuladen fortsetzen
   const m = view.mock;
   if (!m) return viewQuizHome();
   if (m.finished) return mockResult();
+  if (mockRemaining() <= 0) { finishMock(); toast('Zeit abgelaufen – Prüfung abgegeben'); return mockResult(); }
   const q = QBY[m.qs[m.idx]];
   const rem = mockRemaining();
   const answered = Object.keys(m.answers).length;
-  return `<div class="topbar"><h1>Mock-Prüfung</h1><span class="timer ${rem < 300 ? 'low' : ''}" id="mock-timer">⏱ ${fmtClock(rem)}</span></div>
+  return `<div class="topbar"><h1>${m.title ? esc(m.title) : 'Mock-Prüfung'}</h1><span class="timer ${rem < 300 ? 'low' : ''}" id="mock-timer">⏱ ${fmtClock(rem)}</span></div>
   <div class="row between small muted" style="margin-bottom:8px"><span>Frage ${m.idx + 1} / ${m.qs.length}</span><span>${answered} beantwortet</span></div>
   <section class="card">
     <div class="q-text">${R(q.q)}</div>
@@ -542,17 +577,20 @@ function finishMock() {
   if (!m || m.finished) return;
   m.finished = true;
   m.durationSec = Math.min(m.duration, Math.round((now() - m.start) / 1000));
-  let correct = 0;
-  const byArea = {};
+  const an = mockLib.analyzeMock(m.qs, m.answers, QBY);
   for (const id of m.qs) {
     const q = QBY[id];
-    const ok = m.answers[id] === q.answer;
-    if (ok) correct++;
-    const x = (byArea[q.area] ||= { n: 0, ok: 0 }); x.n++; if (ok) x.ok++;
-    S.attempts.push({ q: id, topic: q.topic, area: q.area, ok, ts: now(), m: 'mock' });
+    S.attempts.push({ q: id, topic: q.topic, area: q.area, ok: m.answers[id] === q.answer, ts: now(), m: 'mock' });
   }
   store.bumpActivity(S, 'questions', m.qs.length);
-  S.mocks.push({ ts: now(), n: m.qs.length, correct, durationSec: m.durationSec, byArea });
+  // Schwächen-Analyse → Spaced Repetition
+  const weak = mockLib.weakTopics(an.byTopic);
+  const boost = mockLib.planBoost(allCards(), S.reviews, weak, now());
+  Object.assign(S.reviews, boost.updates);
+  const res = { ts: now(), n: m.qs.length, correct: an.correct, durationSec: m.durationSec, byArea: an.byArea, byTopic: an.byTopic, unanswered: an.unanswered, weak, boosted: boost.count, boostByTopic: boost.byTopic };
+  if (m.id) { res.mockId = m.id; res.title = m.title; }
+  S.mocks.push(res);
+  if (S.activeMock === m) S.activeMock = null;
   m.reviewIdx = null;
   persist(true);
   stopMockTimer();
@@ -576,8 +614,19 @@ function mockResult() {
     <div class="tiny muted" style="margin-top:6px">GARP veröffentlicht keine feste Bestehensgrenze; ≥ 70 % in Übungsprüfungen gilt als gute Orientierung.</div></div></div></section>
   <section class="card section"><h2>Nach Bereich</h2><table><thead><tr><th>Bereich</th><th class="num">Gewicht</th><th class="num">Richtig</th><th class="num">Quote</th></tr></thead><tbody>
     ${AREAS.map((a) => { const x = res.byArea[a.id] || { n: 0, ok: 0 }; return `<tr><td>${areaDot(a.id)} ${esc(a.short)}</td><td class="num">${Math.round(a.weight * 100)} %</td><td class="num">${x.ok}/${x.n}</td><td class="num"><strong>${x.n ? pct(x.ok / x.n) : '–'}</strong></td></tr>`; }).join('')}</tbody></table></section>
+  ${weaknessHTML(res)}
+  <section class="card section"><h2>Nach Thema</h2><div class="trows">${Object.entries(res.byTopic || {}).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n || a[0].localeCompare(b[0], 'en', { numeric: true })).map(([t, x]) => `<div class="trow"><span class="tl">${areaDot(x.area)} ${esc(UNIT_BY_ID[t].title)}</span><span class="tbar"><i style="width:${Math.round((x.ok / x.n) * 100)}%"></i></span><span class="tn">${x.ok}/${x.n}</span></div>`).join('')}</div></section>
   <section class="card section"><h2>Alle Fragen</h2><p class="small muted">Antippen für Lösung und Erklärung.</p>
     <div class="qnav">${m.qs.map((id, i) => `<button class="${m.answers[id] === QBY[id].answer ? 'ok' : 'no'}" data-action="mock-review" data-i="${i}">${i + 1}</button>`).join('')}</div></section>`;
+}
+
+function weaknessHTML(res) {
+  const w = res.weak || [];
+  if (!w.length) return `<section class="card section" id="weakness"><h2>Schwächen-Analyse</h2><p class="small" style="margin:0">Kein Thema unter 70 % bei mindestens 2 Fragen. Nichts vorgemerkt – bleib bei deinem Plan.</p></section>`;
+  return `<section class="card section" id="weakness"><h2>Schwächen-Analyse</h2>
+    <p class="small muted" style="margin:0 0 10px">Themen unter 70 % (mind. 2 Fragen). Dazu wurden <strong>${res.boosted} Karten</strong> in deine Wiederholung vorgezogen: je schwächer das Thema, desto mehr (4–8 je Thema, maximal 30). Sie erscheinen jetzt unter „Karten“.</p>
+    <ul class="weak-list">${w.map((x) => `<li>${areaDot(x.area)} <span class="tl">${esc(UNIT_BY_ID[x.topic].title)}</span> <span class="chip ${x.acc < 0.5 ? 'bad' : 'warn'}">${x.ok}/${x.n} · ${pct(x.acc)}</span> <span class="tiny muted">${res.boostByTopic?.[x.topic] || 0} Karten</span> <a class="tiny" href="#/formeln?unit=${x.topic}">Formeln</a></li>`).join('')}</ul>
+    <div class="row" style="margin-top:12px"><a class="btn primary" href="#/karten" data-testid="to-cards">Jetzt Karten wiederholen</a><a class="btn" href="#/quiz">Themen-Quiz</a></div></section>`;
 }
 
 function stopMockTimer() { if (mockTimer) { clearInterval(mockTimer); mockTimer = null; } }
@@ -590,6 +639,58 @@ function startMockTimer() {
     if (el) { el.textContent = `⏱ ${fmtClock(rem)}`; el.classList.toggle('low', rem < 300); }
     if (rem <= 0) { finishMock(); toast('Zeit abgelaufen – Prüfung abgegeben'); rerender(); }
   }, 1000);
+}
+
+// ---------- Formelsammlung ----------
+const UNIT_TITLES = Object.fromEntries(UNITS.map((u) => [u.id, u.title]));
+function parseFormulaQuery() {
+  const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+  const f = (view.formulas ||= { q: '', area: '', unit: '', focus: '' });
+  if (qs.has('unit')) { f.unit = qs.get('unit'); f.area = ''; f.q = ''; }
+  if (qs.has('q')) { f.q = qs.get('q'); }
+  f.focus = qs.get('f') || '';
+  if (f.focus) { const x = FORMULAS.find((y) => y.id === f.focus); if (x) { f.unit = ''; f.area = ''; f.q = ''; } }
+}
+function cardsById() { return Object.fromEntries(allCards().map((c) => [c.id, c])); }
+function formulaList() {
+  const f = view.formulas; const byId = cardsById();
+  return searchFormulas(FORMULAS, f.q, { area: f.area, unit: f.unit, cardsById: byId, unitTitles: UNIT_TITLES });
+}
+function formulaListHTML() {
+  const list = formulaList(); const byId = cardsById(); const f = view.formulas;
+  if (!list.length) return '<div class="card"><p class="muted" style="margin:0">Keine Formel gefunden. Versuche ein anderes Stichwort (z. B. „Duration“, „Varianz“, „VaR“).</p></div>';
+  let html = ''; let last = '';
+  for (const x of list) {
+    if (x.unit !== last) { last = x.unit; html += `<h3 class="fx-unit">${areaDot(x.area)} ${esc(UNIT_TITLES[x.unit])}</h3>`; }
+    const cards = x.cards.map((id) => byId[id]).filter(Boolean);
+    html += `<article class="card formula ${f.focus === x.id ? 'hl' : ''}" id="f-${x.id}"><div class="row between"><h3>${esc(x.name)}</h3><span class="chip">${esc(AREA_BY_ID[x.area].short)}</span></div>
+      <div class="fx-tex">${R('$$' + x.tex + '$$')}</div>
+      <dl class="fx-vars">${x.vars.map(([a, b]) => `<dt>${R('$' + a + '$')}</dt><dd>${R(b)}</dd>`).join('')}</dl>
+      <div class="fx-ex"><strong>Beispiel</strong> ${R(x.example)}</div>
+      ${cards.length ? `<div class="fx-cards"><span class="tiny muted">Karten:</span> ${cards.map((c) => `<a class="chip link" href="#/karte/${c.id}">${esc(c.front.replace(/\$/g, '').slice(0, 60))}</a>`).join(' ')}</div>` : ''}</article>`;
+  }
+  return html;
+}
+function viewFormulas() {
+  const f = (view.formulas ||= { q: '', area: '', unit: '', focus: '' });
+  const n = formulaList().length;
+  return `<div class="topbar"><h1>Formelsammlung</h1><div class="row"><a class="btn sm ghost" href="#/karten">← Karten</a><span class="chip" id="fx-count">${n} von ${FORMULAS.length}</span></div></div>
+  <section class="card stack">
+    <input type="search" id="fx-q" placeholder="Formel suchen: Sharpe, Duration, Varianz, VaR, Put-Call …" value="${esc(f.q)}" autocomplete="off" aria-label="Formel suchen">
+    <div class="seg">${[['', 'Alle'], ...AREAS.map((a) => [a.id, a.short])].map(([id, l]) => `<button class="${f.area === id ? 'on' : ''}" data-action="fx-area" data-area="${id}">${l}</button>`).join('')}</div>
+    <select id="fx-unit" aria-label="Thema"><option value="">Alle Themen${f.area ? ' des Bereichs' : ''}</option>${UNITS.filter((u) => !f.area || u.area === f.area).map((u) => `<option value="${u.id}" ${f.unit === u.id ? 'selected' : ''}>${esc(u.title)} (${FORMULAS.filter((x) => x.unit === u.id).length})</option>`).join('')}</select>
+  </section>
+  <div id="fx-list" class="stack section">${formulaListHTML()}</div>`;
+}
+function viewCard(id) {
+  const c = allCards().find((x) => x.id === id) || PART2_CARDS.find((x) => x.id === id);
+  if (!c) return `<div class="topbar"><h1>Karte</h1><a class="btn sm" href="#/formeln">Formelsammlung</a></div><div class="card"><p class="muted">Diese Karte gibt es nicht mehr.</p></div>`;
+  const fs = formulasForCard(FORMULAS, id); const st = S.reviews[id];
+  return `<div class="topbar"><h1>Karte</h1><button class="btn sm ghost" data-action="back">← Zurück</button></div>
+  <section class="card"><div class="small muted row" style="gap:6px;margin-bottom:6px">${c.area ? areaDot(c.area) : ''} ${c.topic && UNIT_BY_ID[c.topic] ? esc(UNIT_BY_ID[c.topic].title) : 'Part 2 Vorschau'}</div>
+    <div class="flash"><div class="front">${R(c.front)}</div><hr style="border:0;border-top:1px dashed var(--line)"><div class="back">${R(c.back)}</div></div>
+    <p class="tiny muted" style="margin:10px 0 0">${st && st.state !== 'new' ? `Nächste Wiederholung: ${new Date(st.due).toLocaleDateString('de-DE')}` : 'Noch nicht gelernt.'}</p></section>
+  ${fs.length ? `<section class="card section"><h2>Formeln dazu</h2><ul class="weak-list">${fs.map((x) => `<li><a href="#/formeln?f=${x.id}">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}`;
 }
 
 // ---------- Einstellungen ----------
@@ -610,7 +711,7 @@ function viewSettings() {
   <section class="card stack section">
     <h2>Lernmethoden</h2>
     <label class="switch"><span><strong>Erst festlegen, dann aufdecken</strong><br><span class="tiny muted">Vor Antwort bzw. Rückseite die eigene Sicherheit angeben (Grundlage der Kalibrierung)</span></span><input type="checkbox" data-setting="predict" ${predictOn() ? 'checked' : ''}></label>
-    <div class="row"><a class="btn" href="#/lernen">Lernmethoden & Quellen</a><a class="btn" href="#/part2">Part 2 Vorschau: Marktrisiko</a></div>
+    <div class="row"><a class="btn" href="#/formeln">Formelsammlung</a><a class="btn" href="#/lernen">Lernmethoden & Quellen</a><a class="btn" href="#/part2">Part 2 Vorschau: Marktrisiko</a></div>
   </section>
   <section class="card stack section">
     <h2>Darstellung</h2>
@@ -676,6 +777,7 @@ function viewLernen() {
 // ---------- Ereignisse ----------
 function afterRender(path) {
   if (path === 'mock' && view.mock && !view.mock.finished) startMockTimer();
+  if (path === 'formeln' && view.formulas?.focus) { const el = document.getElementById('f-' + view.formulas.focus); if (el) el.scrollIntoView({ block: 'start' }); }
   if (path === 'einstellungen' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistration().then((r) => { const el = $('#sw-status'); if (el) el.textContent = r?.active ? 'bereit für Offline-Nutzung ✓' : 'wird eingerichtet …'; });
   }
@@ -695,6 +797,7 @@ function setSetting(key, value) {
 
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.id === 'fx-unit') { view.formulas.unit = t.value; view.formulas.focus = ''; return rerender(); }
   if (t.dataset.setting) return setSetting(t.dataset.setting, t.type === 'checkbox' ? t.checked : t.value);
   if (t.dataset.action === 'toggle-task') {
     const id = t.dataset.id;
@@ -723,6 +826,7 @@ document.addEventListener('change', (e) => {
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'card-q') { view.manage.q = t.value; view.manage.limit = 60; $('#card-list').innerHTML = cardListHTML(); }
+  if (t.id === 'fx-q') { view.formulas.q = t.value; view.formulas.focus = ''; $('#fx-list').innerHTML = formulaListHTML(); $('#fx-count').textContent = `${formulaList().length} von ${FORMULAS.length}`; }
   if (t.id === 'f-front' || t.id === 'f-back') $('#f-preview').innerHTML = `${R($('#f-front').value)}<hr style="border:0;border-top:1px dashed var(--line)">${R($('#f-back').value)}`;
 });
 
@@ -782,11 +886,14 @@ document.addEventListener('click', (e) => {
     'new-quiz': () => { view.quiz = null; go('#/quiz'); },
     'retry-wrong': () => { const z = view.quiz; startQuiz(z.qs.map((id) => QBY[id]).filter((q) => z.answers[q.id] !== undefined && z.answers[q.id] !== q.answer)); },
     'start-mock': () => startMock(view.quizHome.mockSize),
-    'mock-answer': () => { const m = view.mock; m.answers[m.qs[m.idx]] = Number(el.dataset.oi); rerender(); },
-    'mock-next': () => { view.mock.idx = Math.min(view.mock.qs.length - 1, view.mock.idx + 1); rerender(); window.scrollTo(0, 0); },
+    'start-fixed': () => startFixedMock(el.dataset.id),
+    'fx-area': () => { view.formulas.area = el.dataset.area; view.formulas.unit = ''; view.formulas.focus = ''; rerender(); },
+    back: () => history.back(),
+    'mock-answer': () => { const m = view.mock; m.answers[m.qs[m.idx]] = Number(el.dataset.oi); persist(); rerender(); },
+    'mock-next': () => { view.mock.idx = Math.min(view.mock.qs.length - 1, view.mock.idx + 1); persist(); rerender(); window.scrollTo(0, 0); },
     'mock-prev': () => { view.mock.idx = Math.max(0, view.mock.idx - 1); rerender(); window.scrollTo(0, 0); },
-    'mock-goto': () => { view.mock.idx = Number(el.dataset.i); rerender(); window.scrollTo(0, 0); },
-    'mock-flag': () => { const m = view.mock; const id = m.qs[m.idx]; m.flags[id] = !m.flags[id]; rerender(); },
+    'mock-goto': () => { view.mock.idx = Number(el.dataset.i); persist(); rerender(); window.scrollTo(0, 0); },
+    'mock-flag': () => { const m = view.mock; const id = m.qs[m.idx]; m.flags[id] = !m.flags[id]; persist(); rerender(); },
     'mock-submit': () => {
       const m = view.mock; const open = m.qs.length - Object.keys(m.answers).length;
       if (!confirm(open ? `${open} Fragen sind unbeantwortet. Trotzdem abgeben?` : 'Prüfung abgeben?')) return;
