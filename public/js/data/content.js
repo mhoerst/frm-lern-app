@@ -3492,6 +3492,20 @@ export const CARDS = [
 "topic": "vrm8",
 "front": "Rho-Effekt für Calls?",
 "back": "Höhere Zinsen erhöhen Call-Werte und senken Put-Werte."
+},
+{
+"id": "c_6d4b041cc2",
+"area": "FRM",
+"topic": "frm5",
+"front": "Minimum-Varianz-Portfolio aus zwei Anlagen: Gewicht?",
+"back": "Anteil in Anlage 1: $w_1^*=\\frac{\\sigma_2^2-\\rho\\sigma_1\\sigma_2}{\\sigma_1^2+\\sigma_2^2-2\\rho\\sigma_1\\sigma_2}$. Bei $\\rho=1$ lässt sich das Risiko ganz wegdiversifizieren (Leerverkauf nötig); bei $\\rho<1$ liegt die minimale Varianz unter beiden Einzelvarianzen, solange $\\rho<\\sigma_{klein}/\\sigma_{groß}$."
+},
+{
+"id": "c_54d80bce56",
+"area": "FRM",
+"topic": "frm7",
+"front": "RAROC (Risk-Adjusted Return on Capital)?",
+"back": "$RAROC=\\frac{\\text{Ertrag}-\\text{Kosten}-EL}{\\text{ökonomisches Kapital}}$. Vergleicht Geschäftsbereiche nach Rendite je Risikokapital; Zielgröße ist der Vergleich mit den Eigenkapitalkosten (Hurdle Rate). Ist $RAROC>$ Hurdle Rate, schafft der Bereich Wert."
 }
 ];
 export const QUESTIONS = [
@@ -12706,5 +12720,1867 @@ export const QUESTIONS = [
 ],
 "answer": 0,
 "explanation": "$CVA\\approx LGD\\sum EE_i\\,PD_i\\,DF_i$."
+},
+{
+"id": "q_2a8c2472ac",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 35 %, der Markt 12 %; die Korrelation beträgt 0,6. Beta der Aktie?",
+"options": [
+"1,75",
+"2,92",
+"0,21",
+"0,88"
+],
+"answer": 0,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}6\\cdot\\frac{35 \\%}{12 \\%}$ = 1,75."
+},
+{
+"id": "q_176c3d49d2",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 25 %, der Markt 15 %; die Korrelation beträgt 0,7. Beta der Aktie?",
+"options": [
+"1,67",
+"0,17",
+"1,17",
+"0,42"
+],
+"answer": 2,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}7\\cdot\\frac{25 \\%}{15 \\%}$ = 1,17."
+},
+{
+"id": "q_9072f018ad",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 30 %, der Markt 15 %; die Korrelation beträgt 0,6. Beta der Aktie?",
+"options": [
+"2,00",
+"0,30",
+"1,20",
+"0,18"
+],
+"answer": 2,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}6\\cdot\\frac{30 \\%}{15 \\%}$ = 1,20."
+},
+{
+"id": "q_5f7c6d07b0",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 35 %, der Markt 18 %; die Korrelation beträgt 0,8. Beta der Aktie?",
+"options": [
+"1,94",
+"0,28",
+"1,56",
+"0,41"
+],
+"answer": 2,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}8\\cdot\\frac{35 \\%}{18 \\%}$ = 1,56."
+},
+{
+"id": "q_2206f9c589",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 20 %, der Markt 20 %; die Korrelation beträgt 0,5. Beta der Aktie?",
+"options": [
+"0,25",
+"1,00",
+"0,10",
+"0,50"
+],
+"answer": 3,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}5\\cdot\\frac{20 \\%}{20 \\%}$ = 0,50."
+},
+{
+"id": "q_6ac0980474",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 20 %, der Markt 20 %; die Korrelation beträgt 0,6. Beta der Aktie?",
+"options": [
+"0,60",
+"0,12",
+"0,30",
+"1,00"
+],
+"answer": 0,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}6\\cdot\\frac{20 \\%}{20 \\%}$ = 0,60."
+},
+{
+"id": "q_483094d0b7",
+"area": "FRM",
+"topic": "frm5",
+"q": "Eine Aktie hat eine Volatilität von 35 %, der Markt 20 %; die Korrelation beträgt 0,5. Beta der Aktie?",
+"options": [
+"1,75",
+"0,17",
+"0,29",
+"0,87"
+],
+"answer": 3,
+"explanation": "$\\beta=\\frac{\\mathrm{Cov}(R_i,R_m)}{\\sigma_m^2}=\\rho\\frac{\\sigma_i}{\\sigma_m}=0{,}5\\cdot\\frac{35 \\%}{20 \\%}$ = 0,87."
+},
+{
+"id": "q_5eb818fd07",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 10 % p. a.; die Mindestrendite (MAR) beträgt 0 %, die Downside Deviation 5 %. Sortino Ratio?",
+"options": [
+"2,00",
+"0,01",
+"4,00",
+"1,00"
+],
+"answer": 0,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_7d5f014062",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 10 % p. a.; die Mindestrendite (MAR) beträgt 2 %, die Downside Deviation 8 %. Sortino Ratio?",
+"options": [
+"0,01",
+"1,00",
+"0,50",
+"1,25"
+],
+"answer": 1,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_1b346a13ca",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 12 % p. a.; die Mindestrendite (MAR) beträgt 2 %, die Downside Deviation 4 %. Sortino Ratio?",
+"options": [
+"1,25",
+"3,00",
+"2,50",
+"0,00"
+],
+"answer": 2,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_b80aa0cea0",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 8 % p. a.; die Mindestrendite (MAR) beträgt 1 %, die Downside Deviation 6 %. Sortino Ratio?",
+"options": [
+"0,58",
+"1,33",
+"1,17",
+"0,00"
+],
+"answer": 2,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_e4429a1714",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 8 % p. a.; die Mindestrendite (MAR) beträgt 1 %, die Downside Deviation 5 %. Sortino Ratio?",
+"options": [
+"0,70",
+"1,40",
+"0,00",
+"1,60"
+],
+"answer": 1,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_fc4da01899",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 10 % p. a.; die Mindestrendite (MAR) beträgt 0 %, die Downside Deviation 6 %. Sortino Ratio?",
+"options": [
+"1,67",
+"3,33",
+"0,01",
+"0,83"
+],
+"answer": 0,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_618f77bc58",
+"area": "FRM",
+"topic": "frm7",
+"q": "Ein Fonds erzielt 8 % p. a.; die Mindestrendite (MAR) beträgt 2 %, die Downside Deviation 5 %. Sortino Ratio?",
+"options": [
+"1,20",
+"0,00",
+"1,60",
+"0,60"
+],
+"answer": 0,
+"explanation": "$\\text{Sortino}=\\frac{R_p-MAR}{\\sigma_{\\text{down}}}$."
+},
+{
+"id": "q_30224e2c90",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 4 %, Marktrisikoprämie 4 %, Beta 1,6. Die Analysten erwarten 12 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"4,00 %",
+"−4,64 %",
+"1,60 %",
+"5,60 %"
+],
+"answer": 2,
+"explanation": "CAPM-Rendite $=10{,}40 \\%$; Alpha $=12 \\%-10{,}40 \\%$ = 1,60 %."
+},
+{
+"id": "q_db0de2c03b",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 3 %, Marktrisikoprämie 6 %, Beta 1,6. Die Analysten erwarten 12 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"2,40 %",
+"−8,16 %",
+"3,00 %",
+"−0,60 %"
+],
+"answer": 3,
+"explanation": "CAPM-Rendite $=12{,}60 \\%$; Alpha $=12 \\%-12{,}60 \\%$ = −0,60 %."
+},
+{
+"id": "q_f47432e59a",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 4 %, Marktrisikoprämie 4 %, Beta 0,7. Die Analysten erwarten 9 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"1,00 %",
+"4,24 %",
+"2,20 %",
+"6,20 %"
+],
+"answer": 2,
+"explanation": "CAPM-Rendite $=6{,}80 \\%$; Alpha $=9 \\%-6{,}80 \\%$ = 2,20 %."
+},
+{
+"id": "q_8b23580795",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 2 %, Marktrisikoprämie 5 %, Beta 0,9. Die Analysten erwarten 8 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"1,00 %",
+"1,50 %",
+"3,50 %",
+"2,15 %"
+],
+"answer": 1,
+"explanation": "CAPM-Rendite $=6{,}50 \\%$; Alpha $=8 \\%-6{,}50 \\%$ = 1,50 %."
+},
+{
+"id": "q_5e627db7ed",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 2 %, Marktrisikoprämie 4 %, Beta 1,6. Die Analysten erwarten 9 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"2,60 %",
+"3,00 %",
+"−4,44 %",
+"0,60 %"
+],
+"answer": 3,
+"explanation": "CAPM-Rendite $=8{,}40 \\%$; Alpha $=9 \\%-8{,}40 \\%$ = 0,60 %."
+},
+{
+"id": "q_bdda7ba3aa",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 3 %, Marktrisikoprämie 7 %, Beta 1,6. Die Analysten erwarten 9 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"−5,20 %",
+"−2,20 %",
+"−13,72 %",
+"−1,00 %"
+],
+"answer": 0,
+"explanation": "CAPM-Rendite $=14{,}20 \\%$; Alpha $=9 \\%-14{,}20 \\%$ = −5,20 %."
+},
+{
+"id": "q_29b0344a87",
+"area": "FRM",
+"topic": "frm5",
+"q": "Risikofreier Zins 2 %, Marktrisikoprämie 6 %, Beta 0,9. Die Analysten erwarten 12 %. Wie groß ist die erwartete Überrendite (Alpha) gegenüber der CAPM-Rendite?",
+"options": [
+"5,34 %",
+"4,60 %",
+"6,60 %",
+"4,00 %"
+],
+"answer": 1,
+"explanation": "CAPM-Rendite $=7{,}40 \\%$; Alpha $=12 \\%-7{,}40 \\%$ = 4,60 %."
+},
+{
+"id": "q_b9f2e740ba",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 10 Aktien, jede mit Volatilität 30 % und paarweiser Korrelation 0,5. Portfoliovolatilität?",
+"options": [
+"22,25 %",
+"9,49 %",
+"21,21 %",
+"15,00 %"
+],
+"answer": 0,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_f791a1d0c2",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 20 Aktien, jede mit Volatilität 24 % und paarweiser Korrelation 0,5. Portfoliovolatilität?",
+"options": [
+"12,00 %",
+"17,39 %",
+"5,37 %",
+"16,97 %"
+],
+"answer": 1,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_b350fc8b3d",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 4 Aktien, jede mit Volatilität 20 % und paarweiser Korrelation 0,5. Portfoliovolatilität?",
+"options": [
+"10,00 %",
+"14,14 %",
+"7,91 %",
+"15,81 %"
+],
+"answer": 3,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_89d381c1fa",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 20 Aktien, jede mit Volatilität 24 % und paarweiser Korrelation 0,3. Portfoliovolatilität?",
+"options": [
+"7,20 %",
+"13,89 %",
+"13,15 %",
+"5,37 %"
+],
+"answer": 1,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_e1676c7117",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 10 Aktien, jede mit Volatilität 24 % und paarweiser Korrelation 0,5. Portfoliovolatilität?",
+"options": [
+"7,59 %",
+"12,00 %",
+"17,80 %",
+"16,97 %"
+],
+"answer": 2,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_47b71a060c",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 5 Aktien, jede mit Volatilität 20 % und paarweiser Korrelation 0,2. Portfoliovolatilität?",
+"options": [
+"6,00 %",
+"12,00 %",
+"8,94 %",
+"4,00 %"
+],
+"answer": 1,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_0155863091",
+"area": "FRM",
+"topic": "frm5",
+"q": "Ein gleichgewichtetes Portfolio aus 5 Aktien, jede mit Volatilität 24 % und paarweiser Korrelation 0,3. Portfoliovolatilität?",
+"options": [
+"13,15 %",
+"7,20 %",
+"10,73 %",
+"15,92 %"
+],
+"answer": 3,
+"explanation": "$\\sigma_p^2=\\sigma^2\\left[\\frac1n+\\left(1-\\frac1n\\right)\\rho\\right]$, dann Wurzel."
+},
+{
+"id": "q_5942d2f331",
+"area": "FRM",
+"topic": "frm1",
+"q": "Kredit über 20 Mio. EUR, PD 1 %, LGD 40 %. Die Bank schätzt den unerwarteten Verlust auf das 4-Fache des erwarteten Verlusts. Wie hoch ist der gesamte Verlust (EL + UL) in Mio. EUR?",
+"options": [
+"0,080",
+"0,480",
+"0,320",
+"0,400"
+],
+"answer": 3,
+"explanation": "$EL=PD\\cdot LGD\\cdot EAD=0{,}080$; $UL=4\\cdot EL=0{,}320$; Summe $=0{,}400$."
+},
+{
+"id": "q_90285a2b2a",
+"area": "FRM",
+"topic": "frm1",
+"q": "Kredit über 20 Mio. EUR, PD 1 %, LGD 60 %. Die Bank schätzt den unerwarteten Verlust auf das 3-Fache des erwarteten Verlusts. Wie hoch ist der gesamte Verlust (EL + UL) in Mio. EUR?",
+"options": [
+"0,360",
+"0,120",
+"0,540",
+"0,480"
+],
+"answer": 3,
+"explanation": "$EL=PD\\cdot LGD\\cdot EAD=0{,}120$; $UL=3\\cdot EL=0{,}360$; Summe $=0{,}480$."
+},
+{
+"id": "q_62b709beea",
+"area": "FRM",
+"topic": "frm1",
+"q": "Kredit über 50 Mio. EUR, PD 2 %, LGD 45 %. Die Bank schätzt den unerwarteten Verlust auf das 2-Fache des erwarteten Verlusts. Wie hoch ist der gesamte Verlust (EL + UL) in Mio. EUR?",
+"options": [
+"0,900",
+"0,675",
+"1,350",
+"0,450"
+],
+"answer": 2,
+"explanation": "$EL=PD\\cdot LGD\\cdot EAD=0{,}450$; $UL=2\\cdot EL=0{,}900$; Summe $=1{,}350$."
+},
+{
+"id": "q_a0675f71bc",
+"area": "FRM",
+"topic": "frm1",
+"q": "Kredit über 20 Mio. EUR, PD 2 %, LGD 40 %. Die Bank schätzt den unerwarteten Verlust auf das 4-Fache des erwarteten Verlusts. Wie hoch ist der gesamte Verlust (EL + UL) in Mio. EUR?",
+"options": [
+"0,640",
+"0,800",
+"0,160",
+"0,960"
+],
+"answer": 1,
+"explanation": "$EL=PD\\cdot LGD\\cdot EAD=0{,}160$; $UL=4\\cdot EL=0{,}640$; Summe $=0{,}800$."
+},
+{
+"id": "q_83b83ff28f",
+"area": "FRM",
+"topic": "frm1",
+"q": "Kredit über 20 Mio. EUR, PD 1 %, LGD 60 %. Die Bank schätzt den unerwarteten Verlust auf das 2-Fache des erwarteten Verlusts. Wie hoch ist der gesamte Verlust (EL + UL) in Mio. EUR?",
+"options": [
+"0,360",
+"0,120",
+"0,180",
+"0,240"
+],
+"answer": 0,
+"explanation": "$EL=PD\\cdot LGD\\cdot EAD=0{,}120$; $UL=2\\cdot EL=0{,}240$; Summe $=0{,}360$."
+},
+{
+"id": "q_2650a10a42",
+"area": "FRM",
+"topic": "frm1",
+"q": "Kredit über 80 Mio. EUR, PD 2 %, LGD 40 %. Die Bank schätzt den unerwarteten Verlust auf das 3-Fache des erwarteten Verlusts. Wie hoch ist der gesamte Verlust (EL + UL) in Mio. EUR?",
+"options": [
+"0,640",
+"2,560",
+"1,920",
+"2,880"
+],
+"answer": 1,
+"explanation": "$EL=PD\\cdot LGD\\cdot EAD=0{,}640$; $UL=3\\cdot EL=1{,}920$; Summe $=2{,}560$."
+},
+{
+"id": "q_ce1700f6f4",
+"area": "QA",
+"topic": "qa1",
+"q": "Die Ausfallquote beträgt 2 %. Das Modell schlägt bei 95 % der späteren Ausfälle an und bei 10 % der Nicht-Ausfälle fälschlich. Wie hoch ist die Ausfallwahrscheinlichkeit, wenn das Modell anschlägt?",
+"options": [
+"1,9 %",
+"95,0 %",
+"85,5 %",
+"16,2 %"
+],
+"answer": 3,
+"explanation": "Bayes: $P(A|S)=\\frac{P(S|A)P(A)}{P(S|A)P(A)+P(S|\\bar A)P(\\bar A)}$."
+},
+{
+"id": "q_389f312146",
+"area": "QA",
+"topic": "qa1",
+"q": "Die Ausfallquote beträgt 1 %. Das Modell schlägt bei 95 % der späteren Ausfälle an und bei 2 % der Nicht-Ausfälle fälschlich. Wie hoch ist die Ausfallwahrscheinlichkeit, wenn das Modell anschlägt?",
+"options": [
+"93,1 %",
+"95,0 %",
+"0,9 %",
+"32,4 %"
+],
+"answer": 3,
+"explanation": "Bayes: $P(A|S)=\\frac{P(S|A)P(A)}{P(S|A)P(A)+P(S|\\bar A)P(\\bar A)}$."
+},
+{
+"id": "q_830b8a2516",
+"area": "QA",
+"topic": "qa1",
+"q": "Die Ausfallquote beträgt 2 %. Das Modell schlägt bei 90 % der späteren Ausfälle an und bei 10 % der Nicht-Ausfälle fälschlich. Wie hoch ist die Ausfallwahrscheinlichkeit, wenn das Modell anschlägt?",
+"options": [
+"15,5 %",
+"90,0 %",
+"1,8 %",
+"81,0 %"
+],
+"answer": 0,
+"explanation": "Bayes: $P(A|S)=\\frac{P(S|A)P(A)}{P(S|A)P(A)+P(S|\\bar A)P(\\bar A)}$."
+},
+{
+"id": "q_9e42cc09fb",
+"area": "QA",
+"topic": "qa1",
+"q": "Die Ausfallquote beträgt 1 %. Das Modell schlägt bei 90 % der späteren Ausfälle an und bei 2 % der Nicht-Ausfälle fälschlich. Wie hoch ist die Ausfallwahrscheinlichkeit, wenn das Modell anschlägt?",
+"options": [
+"88,2 %",
+"90,0 %",
+"31,2 %",
+"0,9 %"
+],
+"answer": 2,
+"explanation": "Bayes: $P(A|S)=\\frac{P(S|A)P(A)}{P(S|A)P(A)+P(S|\\bar A)P(\\bar A)}$."
+},
+{
+"id": "q_cf02ba7246",
+"area": "QA",
+"topic": "qa1",
+"q": "Die Ausfallquote beträgt 5 %. Das Modell schlägt bei 99 % der späteren Ausfälle an und bei 2 % der Nicht-Ausfälle fälschlich. Wie hoch ist die Ausfallwahrscheinlichkeit, wenn das Modell anschlägt?",
+"options": [
+"99,0 %",
+"72,3 %",
+"5,0 %",
+"97,0 %"
+],
+"answer": 1,
+"explanation": "Bayes: $P(A|S)=\\frac{P(S|A)P(A)}{P(S|A)P(A)+P(S|\\bar A)P(\\bar A)}$."
+},
+{
+"id": "q_ffb0fa86fb",
+"area": "QA",
+"topic": "qa1",
+"q": "Die Ausfallquote beträgt 5 %. Das Modell schlägt bei 95 % der späteren Ausfälle an und bei 10 % der Nicht-Ausfälle fälschlich. Wie hoch ist die Ausfallwahrscheinlichkeit, wenn das Modell anschlägt?",
+"options": [
+"85,5 %",
+"95,0 %",
+"4,8 %",
+"33,3 %"
+],
+"answer": 3,
+"explanation": "Bayes: $P(A|S)=\\frac{P(S|A)P(A)}{P(S|A)P(A)+P(S|\\bar A)P(\\bar A)}$."
+},
+{
+"id": "q_ad9eb70877",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 20 unabhängige Kredite mit jeweils 10 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 3 Ausfälle?",
+"options": [
+"114,00 %",
+"87,84 %",
+"19,01 %",
+"0,10 %"
+],
+"answer": 2,
+"explanation": "$P(X=3)=\\binom{20}{3}p^{3}(1-p)^{17}$ = 19,01 %."
+},
+{
+"id": "q_2d88221c96",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 12 unabhängige Kredite mit jeweils 10 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 3 Ausfälle?",
+"options": [
+"22,00 %",
+"71,76 %",
+"8,52 %",
+"0,10 %"
+],
+"answer": 2,
+"explanation": "$P(X=3)=\\binom{12}{3}p^{3}(1-p)^{9}$ = 8,52 %."
+},
+{
+"id": "q_1a0489007c",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 20 unabhängige Kredite mit jeweils 5 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 1 Ausfälle?",
+"options": [
+"37,74 %",
+"100,00 %",
+"5,00 %",
+"64,15 %"
+],
+"answer": 0,
+"explanation": "$P(X=1)=\\binom{20}{1}p^{1}(1-p)^{19}$ = 37,74 %."
+},
+{
+"id": "q_3636dcb8a9",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 12 unabhängige Kredite mit jeweils 5 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 1 Ausfälle?",
+"options": [
+"60,00 %",
+"45,96 %",
+"5,00 %",
+"34,13 %"
+],
+"answer": 3,
+"explanation": "$P(X=1)=\\binom{12}{1}p^{1}(1-p)^{11}$ = 34,13 %."
+},
+{
+"id": "q_5bc90777ca",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 10 unabhängige Kredite mit jeweils 10 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 2 Ausfälle?",
+"options": [
+"1,00 %",
+"45,00 %",
+"19,37 %",
+"65,13 %"
+],
+"answer": 2,
+"explanation": "$P(X=2)=\\binom{10}{2}p^{2}(1-p)^{8}$ = 19,37 %."
+},
+{
+"id": "q_e6ff214517",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 20 unabhängige Kredite mit jeweils 20 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 1 Ausfälle?",
+"options": [
+"20,00 %",
+"400,00 %",
+"5,76 %",
+"98,85 %"
+],
+"answer": 2,
+"explanation": "$P(X=1)=\\binom{20}{1}p^{1}(1-p)^{19}$ = 5,76 %."
+},
+{
+"id": "q_0b5f292edb",
+"area": "QA",
+"topic": "qa3",
+"q": "Ein Portfolio hat 8 unabhängige Kredite mit jeweils 10 % Ausfallwahrscheinlichkeit. Wie hoch ist die Wahrscheinlichkeit für genau 1 Ausfälle?",
+"options": [
+"80,00 %",
+"10,00 %",
+"56,95 %",
+"38,26 %"
+],
+"answer": 3,
+"explanation": "$P(X=1)=\\binom{8}{1}p^{1}(1-p)^{7}$ = 38,26 %."
+},
+{
+"id": "q_808b50aa75",
+"area": "QA",
+"topic": "qa5",
+"q": "Stichprobe mit n = 25, Mittelwert 8 % und bekannter Standardabweichung 12 %. Obere Grenze des 99 %-Konfidenzintervalls für den Mittelwert (in %)?",
+"options": [
+"14,18",
+"13,46",
+"9,24",
+"38,91"
+],
+"answer": 0,
+"explanation": "$\\bar x+z_{0.995}\\frac{\\sigma}{\\sqrt n}=8+2{,}576\\cdot\\frac{12}{5}$ = 14,18."
+},
+{
+"id": "q_57421759d9",
+"area": "QA",
+"topic": "qa5",
+"q": "Stichprobe mit n = 144, Mittelwert 4 % und bekannter Standardabweichung 12 %. Obere Grenze des 90 %-Konfidenzintervalls für den Mittelwert (in %)?",
+"options": [
+"23,74",
+"5,64",
+"5,34",
+"4,14"
+],
+"answer": 1,
+"explanation": "$\\bar x+z_{0.950}\\frac{\\sigma}{\\sqrt n}=4+1{,}645\\cdot\\frac{12}{12}$ = 5,64."
+},
+{
+"id": "q_7f8160d929",
+"area": "QA",
+"topic": "qa5",
+"q": "Stichprobe mit n = 100, Mittelwert 8 % und bekannter Standardabweichung 10 %. Obere Grenze des 90 %-Konfidenzintervalls für den Mittelwert (in %)?",
+"options": [
+"9,34",
+"24,45",
+"8,16",
+"9,64"
+],
+"answer": 3,
+"explanation": "$\\bar x+z_{0.950}\\frac{\\sigma}{\\sqrt n}=8+1{,}645\\cdot\\frac{10}{10}$ = 9,64."
+},
+{
+"id": "q_683c6c1542",
+"area": "QA",
+"topic": "qa5",
+"q": "Stichprobe mit n = 144, Mittelwert 6 % und bekannter Standardabweichung 10 %. Obere Grenze des 95 %-Konfidenzintervalls für den Mittelwert (in %)?",
+"options": [
+"7,63",
+"6,14",
+"7,38",
+"25,60"
+],
+"answer": 0,
+"explanation": "$\\bar x+z_{0.975}\\frac{\\sigma}{\\sqrt n}=6+1{,}960\\cdot\\frac{10}{12}$ = 7,63."
+},
+{
+"id": "q_588f61c7e0",
+"area": "QA",
+"topic": "qa5",
+"q": "Stichprobe mit n = 100, Mittelwert 8 % und bekannter Standardabweichung 16 %. Obere Grenze des 90 %-Konfidenzintervalls für den Mittelwert (in %)?",
+"options": [
+"34,32",
+"10,15",
+"10,63",
+"8,26"
+],
+"answer": 2,
+"explanation": "$\\bar x+z_{0.950}\\frac{\\sigma}{\\sqrt n}=8+1{,}645\\cdot\\frac{16}{10}$ = 10,63."
+},
+{
+"id": "q_659feab613",
+"area": "QA",
+"topic": "qa5",
+"q": "Stichprobe mit n = 100, Mittelwert 4 % und bekannter Standardabweichung 10 %. Obere Grenze des 90 %-Konfidenzintervalls für den Mittelwert (in %)?",
+"options": [
+"4,16",
+"5,64",
+"5,34",
+"20,45"
+],
+"answer": 1,
+"explanation": "$\\bar x+z_{0.950}\\frac{\\sigma}{\\sqrt n}=4+1{,}645\\cdot\\frac{10}{10}$ = 5,64."
+},
+{
+"id": "q_eee2625602",
+"area": "QA",
+"topic": "qa6",
+"q": "OLS-Regression y auf x mit den Datenpunkten (x; y): (1; 1,1), (2; 7,3), (3; 8,0), (4; 2,2), (5; 9,2). Steigung?",
+"options": [
+"1,110",
+"1,853",
+"2,220",
+"−1,110"
+],
+"answer": 0,
+"explanation": "$\\hat\\beta_1=\\frac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2}$; hier ist $\\sum(x_i-\\bar x)^2=10$."
+},
+{
+"id": "q_566f0aebf3",
+"area": "QA",
+"topic": "qa6",
+"q": "OLS-Regression y auf x mit den Datenpunkten (x; y): (1; 4,2), (2; 8,1), (3; 5,9), (4; 4,5), (5; 1,8). Steigung?",
+"options": [
+"0,840",
+"1,633",
+"−1,680",
+"−0,840"
+],
+"answer": 3,
+"explanation": "$\\hat\\beta_1=\\frac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2}$; hier ist $\\sum(x_i-\\bar x)^2=10$."
+},
+{
+"id": "q_3c2bbaa92d",
+"area": "QA",
+"topic": "qa6",
+"q": "OLS-Regression y auf x mit den Datenpunkten (x; y): (1; 9,5), (2; 6,8), (3; 4,6), (4; 2,3), (5; 5,3). Steigung?",
+"options": [
+"−1,290",
+"1,900",
+"−2,580",
+"1,290"
+],
+"answer": 0,
+"explanation": "$\\hat\\beta_1=\\frac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2}$; hier ist $\\sum(x_i-\\bar x)^2=10$."
+},
+{
+"id": "q_0d4acfb5c8",
+"area": "QA",
+"topic": "qa6",
+"q": "OLS-Regression y auf x mit den Datenpunkten (x; y): (1; 2,4), (2; 4,5), (3; 3,9), (4; 8,2), (5; 2,8). Steigung?",
+"options": [
+"0,450",
+"−0,450",
+"0,900",
+"1,453"
+],
+"answer": 0,
+"explanation": "$\\hat\\beta_1=\\frac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2}$; hier ist $\\sum(x_i-\\bar x)^2=10$."
+},
+{
+"id": "q_aca6007102",
+"area": "QA",
+"topic": "qa6",
+"q": "OLS-Regression y auf x mit den Datenpunkten (x; y): (1; 7,1), (2; 6,2), (3; 2,7), (4; 5,3), (5; 5,4). Steigung?",
+"options": [
+"−0,860",
+"−0,430",
+"0,430",
+"1,780"
+],
+"answer": 1,
+"explanation": "$\\hat\\beta_1=\\frac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2}$; hier ist $\\sum(x_i-\\bar x)^2=10$."
+},
+{
+"id": "q_f88e95867a",
+"area": "QA",
+"topic": "qa6",
+"q": "OLS-Regression y auf x mit den Datenpunkten (x; y): (1; 7,5), (2; 4,7), (3; 9,3), (4; 6,1), (5; 5,7). Steigung?",
+"options": [
+"0,220",
+"−0,440",
+"2,220",
+"−0,220"
+],
+"answer": 3,
+"explanation": "$\\hat\\beta_1=\\frac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2}$; hier ist $\\sum(x_i-\\bar x)^2=10$."
+},
+{
+"id": "q_d0d1bbd5d8",
+"area": "QA",
+"topic": "qa9",
+"q": "EWMA mit λ = 0,90: Die bisherige Tagesvolatilität beträgt 1,2 %, die heutige Rendite −2,0 %. Neue Tagesvolatilität (in %)?",
+"options": [
+"1,935",
+"1,280",
+"1,302",
+"1,696"
+],
+"answer": 2,
+"explanation": "$\\sigma_n^2=\\lambda\\sigma_{n-1}^2+(1-\\lambda)r_{n-1}^2$, dann Wurzel."
+},
+{
+"id": "q_e7618ac6d7",
+"area": "QA",
+"topic": "qa9",
+"q": "EWMA mit λ = 0,90: Die bisherige Tagesvolatilität beträgt 1,5 %, die heutige Rendite 2,5 %. Neue Tagesvolatilität (in %)?",
+"options": [
+"2,419",
+"2,650",
+"1,628",
+"1,600"
+],
+"answer": 2,
+"explanation": "$\\sigma_n^2=\\lambda\\sigma_{n-1}^2+(1-\\lambda)r_{n-1}^2$, dann Wurzel."
+},
+{
+"id": "q_c26c755dae",
+"area": "QA",
+"topic": "qa9",
+"q": "EWMA mit λ = 0,90: Die bisherige Tagesvolatilität beträgt 2,0 %, die heutige Rendite 2,5 %. Neue Tagesvolatilität (in %)?",
+"options": [
+"4,225",
+"2,055",
+"2,050",
+"2,455"
+],
+"answer": 1,
+"explanation": "$\\sigma_n^2=\\lambda\\sigma_{n-1}^2+(1-\\lambda)r_{n-1}^2$, dann Wurzel."
+},
+{
+"id": "q_3aaaa6d1f9",
+"area": "QA",
+"topic": "qa9",
+"q": "EWMA mit λ = 0,97: Die bisherige Tagesvolatilität beträgt 1,2 %, die heutige Rendite −2,0 %. Neue Tagesvolatilität (in %)?",
+"options": [
+"1,232",
+"1,224",
+"1,517",
+"1,981"
+],
+"answer": 0,
+"explanation": "$\\sigma_n^2=\\lambda\\sigma_{n-1}^2+(1-\\lambda)r_{n-1}^2$, dann Wurzel."
+},
+{
+"id": "q_682d987406",
+"area": "QA",
+"topic": "qa9",
+"q": "EWMA mit λ = 0,90: Die bisherige Tagesvolatilität beträgt 1,5 %, die heutige Rendite −3,0 %. Neue Tagesvolatilität (in %)?",
+"options": [
+"2,885",
+"1,710",
+"1,650",
+"2,925"
+],
+"answer": 1,
+"explanation": "$\\sigma_n^2=\\lambda\\sigma_{n-1}^2+(1-\\lambda)r_{n-1}^2$, dann Wurzel."
+},
+{
+"id": "q_cf96af1585",
+"area": "QA",
+"topic": "qa9",
+"q": "EWMA mit λ = 0,90: Die bisherige Tagesvolatilität beträgt 1,0 %, die heutige Rendite −3,0 %. Neue Tagesvolatilität (in %)?",
+"options": [
+"1,200",
+"2,864",
+"1,800",
+"1,342"
+],
+"answer": 3,
+"explanation": "$\\sigma_n^2=\\lambda\\sigma_{n-1}^2+(1-\\lambda)r_{n-1}^2$, dann Wurzel."
+},
+{
+"id": "q_9a8706ff36",
+"area": "FMP",
+"topic": "fmp3",
+"q": "Ein Portfolio im Wert von 20 Mio. EUR soll mit Futures abgesichert werden. Volatilität der Spot-Preisänderung 4 %, der Future-Preisänderung 2,5 %, Korrelation 0,80. Ein Kontrakt hat den Wert 50.000 EUR. Wie viele Kontrakte (Minimum-Varianz-Hedge, gerundet auf 1 Nachkommastelle)?",
+"options": [
+"400,0",
+"512,0",
+"704,0",
+"320,0"
+],
+"answer": 1,
+"explanation": "$h^*=\\rho\\frac{\\sigma_S}{\\sigma_F}$, Kontrakte $N=h^*\\cdot\\frac{V_A}{V_F}$."
+},
+{
+"id": "q_d87a58c2e8",
+"area": "FMP",
+"topic": "fmp3",
+"q": "Ein Portfolio im Wert von 20 Mio. EUR soll mit Futures abgesichert werden. Volatilität der Spot-Preisänderung 4 %, der Future-Preisänderung 2,5 %, Korrelation 0,95. Ein Kontrakt hat den Wert 50.000 EUR. Wie viele Kontrakte (Minimum-Varianz-Hedge, gerundet auf 1 Nachkommastelle)?",
+"options": [
+"400,0",
+"704,0",
+"380,0",
+"608,0"
+],
+"answer": 3,
+"explanation": "$h^*=\\rho\\frac{\\sigma_S}{\\sigma_F}$, Kontrakte $N=h^*\\cdot\\frac{V_A}{V_F}$."
+},
+{
+"id": "q_a1d1a88ece",
+"area": "FMP",
+"topic": "fmp3",
+"q": "Ein Portfolio im Wert von 50 Mio. EUR soll mit Futures abgesichert werden. Volatilität der Spot-Preisänderung 3 %, der Future-Preisänderung 4,5 %, Korrelation 0,95. Ein Kontrakt hat den Wert 100.000 EUR. Wie viele Kontrakte (Minimum-Varianz-Hedge, gerundet auf 1 Nachkommastelle)?",
+"options": [
+"500,0",
+"316,7",
+"475,0",
+"366,7"
+],
+"answer": 1,
+"explanation": "$h^*=\\rho\\frac{\\sigma_S}{\\sigma_F}$, Kontrakte $N=h^*\\cdot\\frac{V_A}{V_F}$."
+},
+{
+"id": "q_eede140a03",
+"area": "FMP",
+"topic": "fmp3",
+"q": "Ein Portfolio im Wert von 20 Mio. EUR soll mit Futures abgesichert werden. Volatilität der Spot-Preisänderung 4 %, der Future-Preisänderung 3,0 %, Korrelation 0,80. Ein Kontrakt hat den Wert 250.000 EUR. Wie viele Kontrakte (Minimum-Varianz-Hedge, gerundet auf 1 Nachkommastelle)?",
+"options": [
+"117,3",
+"64,0",
+"80,0",
+"85,3"
+],
+"answer": 3,
+"explanation": "$h^*=\\rho\\frac{\\sigma_S}{\\sigma_F}$, Kontrakte $N=h^*\\cdot\\frac{V_A}{V_F}$."
+},
+{
+"id": "q_9f7d48c996",
+"area": "FMP",
+"topic": "fmp3",
+"q": "Ein Portfolio im Wert von 20 Mio. EUR soll mit Futures abgesichert werden. Volatilität der Spot-Preisänderung 2 %, der Future-Preisänderung 3,0 %, Korrelation 0,95. Ein Kontrakt hat den Wert 250.000 EUR. Wie viele Kontrakte (Minimum-Varianz-Hedge, gerundet auf 1 Nachkommastelle)?",
+"options": [
+"80,0",
+"50,7",
+"58,7",
+"76,0"
+],
+"answer": 1,
+"explanation": "$h^*=\\rho\\frac{\\sigma_S}{\\sigma_F}$, Kontrakte $N=h^*\\cdot\\frac{V_A}{V_F}$."
+},
+{
+"id": "q_b5d2581f13",
+"area": "FMP",
+"topic": "fmp3",
+"q": "Ein Portfolio im Wert von 20 Mio. EUR soll mit Futures abgesichert werden. Volatilität der Spot-Preisänderung 2 %, der Future-Preisänderung 2,5 %, Korrelation 0,90. Ein Kontrakt hat den Wert 50.000 EUR. Wie viele Kontrakte (Minimum-Varianz-Hedge, gerundet auf 1 Nachkommastelle)?",
+"options": [
+"288,0",
+"400,0",
+"352,0",
+"360,0"
+],
+"answer": 0,
+"explanation": "$h^*=\\rho\\frac{\\sigma_S}{\\sigma_F}$, Kontrakte $N=h^*\\cdot\\frac{V_A}{V_F}$."
+},
+{
+"id": "q_d40b363877",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9800, 0,9500, 0,9300. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"2,333 %",
+"2,448 %",
+"2,509 %",
+"95,333 %"
+],
+"answer": 1,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_25435bf81c",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9700, 0,9500, 0,9300. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"2,333 %",
+"2,456 %",
+"2,509 %",
+"95,000 %"
+],
+"answer": 1,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_5789342dff",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9800, 0,9600, 0,9400. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"2,083 %",
+"96,000 %",
+"2,128 %",
+"2,000 %"
+],
+"answer": 0,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_257b881b08",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9600, 0,9400, 0,9200. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"2,899 %",
+"2,667 %",
+"2,837 %",
+"94,000 %"
+],
+"answer": 2,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_ac2e22a34f",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9700, 0,9400, 0,9100. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"94,000 %",
+"3,000 %",
+"3,191 %",
+"3,297 %"
+],
+"answer": 2,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_9d2201084f",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9600, 0,9300, 0,9100. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"3,297 %",
+"3,000 %",
+"93,333 %",
+"3,214 %"
+],
+"answer": 3,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_996a09b294",
+"area": "FMP",
+"topic": "fmp6",
+"q": "Diskontfaktoren für 1, 2 und 3 Jahre: 0,9800, 0,9600, 0,9300. Jährliche Par-Swap-Rate für einen 3-jährigen Swap?",
+"options": [
+"95,667 %",
+"2,333 %",
+"2,509 %",
+"2,439 %"
+],
+"answer": 3,
+"explanation": "$s=\\frac{1-DF_n}{\\sum_{i=1}^{n}DF_i}$."
+},
+{
+"id": "q_5375020c9a",
+"area": "FMP",
+"topic": "fmp10",
+"q": "Eine MBS-Schätzung unterstellt eine jährliche Prepayment-Rate (CPR) von 4 %. Wie hoch ist die monatliche Prepayment-Rate (SMM)?",
+"options": [
+"0,340 %",
+"0,333 %",
+"38,729 %",
+"0,327 %"
+],
+"answer": 0,
+"explanation": "$SMM=1-(1-CPR)^{1/12}$."
+},
+{
+"id": "q_5402d1b943",
+"area": "FMP",
+"topic": "fmp10",
+"q": "Eine MBS-Schätzung unterstellt eine jährliche Prepayment-Rate (CPR) von 6 %. Wie hoch ist die monatliche Prepayment-Rate (SMM)?",
+"options": [
+"0,487 %",
+"0,500 %",
+"52,408 %",
+"0,514 %"
+],
+"answer": 3,
+"explanation": "$SMM=1-(1-CPR)^{1/12}$."
+},
+{
+"id": "q_05dae6779e",
+"area": "FMP",
+"topic": "fmp10",
+"q": "Eine MBS-Schätzung unterstellt eine jährliche Prepayment-Rate (CPR) von 15 %. Wie hoch ist die monatliche Prepayment-Rate (SMM)?",
+"options": [
+"1,171 %",
+"1,345 %",
+"85,776 %",
+"1,250 %"
+],
+"answer": 1,
+"explanation": "$SMM=1-(1-CPR)^{1/12}$."
+},
+{
+"id": "q_b410b8ce32",
+"area": "FMP",
+"topic": "fmp10",
+"q": "Eine MBS-Schätzung unterstellt eine jährliche Prepayment-Rate (CPR) von 20 %. Wie hoch ist die monatliche Prepayment-Rate (SMM)?",
+"options": [
+"1,667 %",
+"93,128 %",
+"1,531 %",
+"1,842 %"
+],
+"answer": 3,
+"explanation": "$SMM=1-(1-CPR)^{1/12}$."
+},
+{
+"id": "q_4d70cef3b0",
+"area": "FMP",
+"topic": "fmp10",
+"q": "Eine MBS-Schätzung unterstellt eine jährliche Prepayment-Rate (CPR) von 8 %. Wie hoch ist die monatliche Prepayment-Rate (SMM)?",
+"options": [
+"0,643 %",
+"0,692 %",
+"63,233 %",
+"0,667 %"
+],
+"answer": 1,
+"explanation": "$SMM=1-(1-CPR)^{1/12}$."
+},
+{
+"id": "q_47894d0b94",
+"area": "FMP",
+"topic": "fmp10",
+"q": "Eine MBS-Schätzung unterstellt eine jährliche Prepayment-Rate (CPR) von 12 %. Wie hoch ist die monatliche Prepayment-Rate (SMM)?",
+"options": [
+"78,433 %",
+"1,060 %",
+"1,000 %",
+"0,949 %"
+],
+"answer": 1,
+"explanation": "$SMM=1-(1-CPR)^{1/12}$."
+},
+{
+"id": "q_209b7e0f4e",
+"area": "FMP",
+"topic": "fmp7",
+"q": "Europäische Call: Kurs 4,00, Basiswert 50, Strike 50, Laufzeit 1,0 Jahre, stetiger Zins 2 %, keine Dividenden. Preis der gleichen Put nach Put-Call-Parität?",
+"options": [
+"103,01",
+"3,01",
+"4,99",
+"4,00"
+],
+"answer": 1,
+"explanation": "$p=c+Ke^{-rT}-S_0$."
+},
+{
+"id": "q_17d08a1038",
+"area": "FMP",
+"topic": "fmp7",
+"q": "Europäische Call: Kurs 6,00, Basiswert 80, Strike 75, Laufzeit 1,0 Jahre, stetiger Zins 4 %, keine Dividenden. Preis der gleichen Put nach Put-Call-Parität?",
+"options": [
+"−1,94",
+"1,00",
+"158,06",
+"13,94"
+],
+"answer": 0,
+"explanation": "$p=c+Ke^{-rT}-S_0$."
+},
+{
+"id": "q_3f87824af4",
+"area": "FMP",
+"topic": "fmp7",
+"q": "Europäische Call: Kurs 5,00, Basiswert 40, Strike 50, Laufzeit 0,5 Jahre, stetiger Zins 3 %, keine Dividenden. Preis der gleichen Put nach Put-Call-Parität?",
+"options": [
+"94,26",
+"14,26",
+"−4,26",
+"15,00"
+],
+"answer": 1,
+"explanation": "$p=c+Ke^{-rT}-S_0$."
+},
+{
+"id": "q_536047cc0d",
+"area": "FMP",
+"topic": "fmp7",
+"q": "Europäische Call: Kurs 5,00, Basiswert 50, Strike 45, Laufzeit 0,5 Jahre, stetiger Zins 2 %, keine Dividenden. Preis der gleichen Put nach Put-Call-Parität?",
+"options": [
+"0,00",
+"99,55",
+"10,45",
+"−0,45"
+],
+"answer": 3,
+"explanation": "$p=c+Ke^{-rT}-S_0$."
+},
+{
+"id": "q_c99e3e68dc",
+"area": "FMP",
+"topic": "fmp7",
+"q": "Europäische Call: Kurs 5,00, Basiswert 50, Strike 50, Laufzeit 2,0 Jahre, stetiger Zins 2 %, keine Dividenden. Preis der gleichen Put nach Put-Call-Parität?",
+"options": [
+"103,04",
+"3,04",
+"5,00",
+"6,96"
+],
+"answer": 1,
+"explanation": "$p=c+Ke^{-rT}-S_0$."
+},
+{
+"id": "q_4ae7feb0c4",
+"area": "FMP",
+"topic": "fmp7",
+"q": "Europäische Call: Kurs 6,00, Basiswert 100, Strike 110, Laufzeit 2,0 Jahre, stetiger Zins 3 %, keine Dividenden. Preis der gleichen Put nach Put-Call-Parität?",
+"options": [
+"9,59",
+"16,00",
+"2,41",
+"209,59"
+],
+"answer": 0,
+"explanation": "$p=c+Ke^{-rT}-S_0$."
+},
+{
+"id": "q_f314958745",
+"area": "FMP",
+"topic": "fmp4",
+"q": "Aktie zu 90 EUR, die in 0,25 Jahren 3 EUR Dividende zahlt. Stetiger Zins 3 %. Fairer 0,5-Jahres-Forwardpreis?",
+"options": [
+"91,36",
+"94,36",
+"88,31",
+"88,34"
+],
+"answer": 3,
+"explanation": "$F_0=(S_0-PV(I))e^{rT}$ bzw. $S_0e^{rT}-Ie^{r(T-t)}$."
+},
+{
+"id": "q_b038d8bc78",
+"area": "FMP",
+"topic": "fmp4",
+"q": "Aktie zu 100 EUR, die in 0,25 Jahren 4 EUR Dividende zahlt. Stetiger Zins 3 %. Fairer 0,5-Jahres-Forwardpreis?",
+"options": [
+"101,51",
+"97,48",
+"105,51",
+"97,45"
+],
+"answer": 1,
+"explanation": "$F_0=(S_0-PV(I))e^{rT}$ bzw. $S_0e^{rT}-Ie^{r(T-t)}$."
+},
+{
+"id": "q_19a546e7fe",
+"area": "FMP",
+"topic": "fmp4",
+"q": "Aktie zu 110 EUR, die in 0,25 Jahren 4 EUR Dividende zahlt. Stetiger Zins 2 %. Fairer 0,5-Jahres-Forwardpreis?",
+"options": [
+"107,09",
+"115,11",
+"107,07",
+"111,11"
+],
+"answer": 0,
+"explanation": "$F_0=(S_0-PV(I))e^{rT}$ bzw. $S_0e^{rT}-Ie^{r(T-t)}$."
+},
+{
+"id": "q_a6ab298f65",
+"area": "FMP",
+"topic": "fmp4",
+"q": "Aktie zu 110 EUR, die in 0,25 Jahren 2 EUR Dividende zahlt. Stetiger Zins 5 %. Fairer 0,5-Jahres-Forwardpreis?",
+"options": [
+"114,78",
+"110,76",
+"110,73",
+"112,78"
+],
+"answer": 1,
+"explanation": "$F_0=(S_0-PV(I))e^{rT}$ bzw. $S_0e^{rT}-Ie^{r(T-t)}$."
+},
+{
+"id": "q_4241c1893d",
+"area": "FMP",
+"topic": "fmp4",
+"q": "Aktie zu 90 EUR, die in 0,50 Jahren 4 EUR Dividende zahlt. Stetiger Zins 5 %. Fairer 1,0-Jahres-Forwardpreis?",
+"options": [
+"98,61",
+"94,61",
+"90,41",
+"90,51"
+],
+"answer": 3,
+"explanation": "$F_0=(S_0-PV(I))e^{rT}$ bzw. $S_0e^{rT}-Ie^{r(T-t)}$."
+},
+{
+"id": "q_741800d554",
+"area": "FMP",
+"topic": "fmp4",
+"q": "Aktie zu 100 EUR, die in 0,25 Jahren 3 EUR Dividende zahlt. Stetiger Zins 3 %. Fairer 0,5-Jahres-Forwardpreis?",
+"options": [
+"98,49",
+"101,51",
+"104,51",
+"98,47"
+],
+"answer": 0,
+"explanation": "$F_0=(S_0-PV(I))e^{rT}$ bzw. $S_0e^{rT}-Ie^{r(T-t)}$."
+},
+{
+"id": "q_3e2096320c",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Eine Anleihe hat eine modifizierte Duration von 7,5 und eine Konvexität von 90. Die Rendite steigt um 0,5 Prozentpunkte. Näherung der relativen Preisänderung?",
+"options": [
+"−3,750 %",
+"−3,637 %",
+"−3,862 %",
+"3,862 %"
+],
+"answer": 1,
+"explanation": "$\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12 C(\\Delta y)^2$."
+},
+{
+"id": "q_055f8809a4",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Eine Anleihe hat eine modifizierte Duration von 4,0 und eine Konvexität von 60. Die Rendite steigt um 2,0 Prozentpunkte. Näherung der relativen Preisänderung?",
+"options": [
+"9,200 %",
+"−8,000 %",
+"−6,800 %",
+"−9,200 %"
+],
+"answer": 2,
+"explanation": "$\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12 C(\\Delta y)^2$."
+},
+{
+"id": "q_96e04f65a3",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Eine Anleihe hat eine modifizierte Duration von 4,0 und eine Konvexität von 90. Die Rendite steigt um 2,0 Prozentpunkte. Näherung der relativen Preisänderung?",
+"options": [
+"9,800 %",
+"−8,000 %",
+"−6,200 %",
+"−9,800 %"
+],
+"answer": 2,
+"explanation": "$\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12 C(\\Delta y)^2$."
+},
+{
+"id": "q_2a2de6bfe0",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Eine Anleihe hat eine modifizierte Duration von 9,0 und eine Konvexität von 30. Die Rendite steigt um 1,0 Prozentpunkte. Näherung der relativen Preisänderung?",
+"options": [
+"−9,150 %",
+"9,150 %",
+"−9,000 %",
+"−8,850 %"
+],
+"answer": 3,
+"explanation": "$\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12 C(\\Delta y)^2$."
+},
+{
+"id": "q_34edd6702f",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Eine Anleihe hat eine modifizierte Duration von 9,0 und eine Konvexität von 90. Die Rendite steigt um 1,5 Prozentpunkte. Näherung der relativen Preisänderung?",
+"options": [
+"−12,488 %",
+"−13,500 %",
+"−14,513 %",
+"14,513 %"
+],
+"answer": 0,
+"explanation": "$\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12 C(\\Delta y)^2$."
+},
+{
+"id": "q_4b3c6ff916",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Eine Anleihe hat eine modifizierte Duration von 6,0 und eine Konvexität von 60. Die Rendite steigt um 2,0 Prozentpunkte. Näherung der relativen Preisänderung?",
+"options": [
+"−10,800 %",
+"13,200 %",
+"−12,000 %",
+"−13,200 %"
+],
+"answer": 0,
+"explanation": "$\\frac{\\Delta P}{P}\\approx-D_{mod}\\Delta y+\\frac12 C(\\Delta y)^2$."
+},
+{
+"id": "q_8a30bf6a7e",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 50 Mio. EUR, Tagesvolatilität 1,2 %, Normalverteilung, Mittelwert 0. 99 %-VaR über 9 Tage (in Mio. EUR)?",
+"options": [
+"2,094",
+"12,562",
+"4,187",
+"1,396"
+],
+"answer": 2,
+"explanation": "$VaR=z_{0.99}\\,\\sigma\\sqrt{h}\\,V=2{,}326\\cdot1{,}2 \\%\\cdot\\sqrt{9}\\cdot50$ = 4,187."
+},
+{
+"id": "q_74646d94f2",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 20 Mio. EUR, Tagesvolatilität 1,0 %, Normalverteilung, Mittelwert 0. 95 %-VaR über 4 Tage (in Mio. EUR)?",
+"options": [
+"0,658",
+"1,316",
+"0,724",
+"0,329"
+],
+"answer": 0,
+"explanation": "$VaR=z_{0.95}\\,\\sigma\\sqrt{h}\\,V=1{,}645\\cdot1{,}0 \\%\\cdot\\sqrt{4}\\cdot20$ = 0,658."
+},
+{
+"id": "q_77568dd0ad",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 100 Mio. EUR, Tagesvolatilität 1,0 %, Normalverteilung, Mittelwert 0. 99 %-VaR über 10 Tage (in Mio. EUR)?",
+"options": [
+"2,326",
+"7,357",
+"23,263",
+"3,678"
+],
+"answer": 1,
+"explanation": "$VaR=z_{0.99}\\,\\sigma\\sqrt{h}\\,V=2{,}326\\cdot1{,}0 \\%\\cdot\\sqrt{10}\\cdot100$ = 7,357."
+},
+{
+"id": "q_7b259bf122",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 50 Mio. EUR, Tagesvolatilität 1,0 %, Normalverteilung, Mittelwert 0. 95 %-VaR über 16 Tage (in Mio. EUR)?",
+"options": [
+"1,645",
+"13,159",
+"0,822",
+"3,290"
+],
+"answer": 3,
+"explanation": "$VaR=z_{0.95}\\,\\sigma\\sqrt{h}\\,V=1{,}645\\cdot1{,}0 \\%\\cdot\\sqrt{16}\\cdot50$ = 3,290."
+},
+{
+"id": "q_fdfb2b3f83",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 50 Mio. EUR, Tagesvolatilität 1,2 %, Normalverteilung, Mittelwert 0. 99 %-VaR über 16 Tage (in Mio. EUR)?",
+"options": [
+"2,792",
+"1,396",
+"5,583",
+"22,333"
+],
+"answer": 2,
+"explanation": "$VaR=z_{0.99}\\,\\sigma\\sqrt{h}\\,V=2{,}326\\cdot1{,}2 \\%\\cdot\\sqrt{16}\\cdot50$ = 5,583."
+},
+{
+"id": "q_5e2ae0585e",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 50 Mio. EUR, Tagesvolatilität 1,5 %, Normalverteilung, Mittelwert 0. 99 %-VaR über 16 Tage (in Mio. EUR)?",
+"options": [
+"1,745",
+"27,916",
+"3,490",
+"6,979"
+],
+"answer": 3,
+"explanation": "$VaR=z_{0.99}\\,\\sigma\\sqrt{h}\\,V=2{,}326\\cdot1{,}5 \\%\\cdot\\sqrt{16}\\cdot50$ = 6,979."
+},
+{
+"id": "q_1e3fef65f6",
+"area": "VRM",
+"topic": "vrm2",
+"q": "Portfolio 20 Mio. EUR, Tagesvolatilität 1,2 %, Normalverteilung, Mittelwert 0. 99 %-VaR über 10 Tage (in Mio. EUR)?",
+"options": [
+"5,583",
+"1,766",
+"0,883",
+"0,558"
+],
+"answer": 1,
+"explanation": "$VaR=z_{0.99}\\,\\sigma\\sqrt{h}\\,V=2{,}326\\cdot1{,}2 \\%\\cdot\\sqrt{10}\\cdot20$ = 1,766."
+},
+{
+"id": "q_489950c64c",
+"area": "VRM",
+"topic": "vrm1",
+"q": "Verlust normalverteilt (Mittelwert 0), Volatilität 1 % von 100 Mio. EUR. Expected Shortfall zum Niveau 99,0 % (in Mio. EUR)?",
+"options": [
+"1,333",
+"2,326",
+"2,665",
+"0,027"
+],
+"answer": 2,
+"explanation": "$ES=\\sigma\\,\\frac{\\varphi(z_\\alpha)}{1-\\alpha}$."
+},
+{
+"id": "q_facf215d26",
+"area": "VRM",
+"topic": "vrm1",
+"q": "Verlust normalverteilt (Mittelwert 0), Volatilität 2 % von 100 Mio. EUR. Expected Shortfall zum Niveau 95,0 % (in Mio. EUR)?",
+"options": [
+"0,206",
+"3,290",
+"4,125",
+"0,217"
+],
+"answer": 2,
+"explanation": "$ES=\\sigma\\,\\frac{\\varphi(z_\\alpha)}{1-\\alpha}$."
+},
+{
+"id": "q_0e9bc49304",
+"area": "VRM",
+"topic": "vrm1",
+"q": "Verlust normalverteilt (Mittelwert 0), Volatilität 2 % von 10 Mio. EUR. Expected Shortfall zum Niveau 95,0 % (in Mio. EUR)?",
+"options": [
+"0,021",
+"0,413",
+"0,329",
+"0,022"
+],
+"answer": 1,
+"explanation": "$ES=\\sigma\\,\\frac{\\varphi(z_\\alpha)}{1-\\alpha}$."
+},
+{
+"id": "q_4be28f825c",
+"area": "VRM",
+"topic": "vrm1",
+"q": "Verlust normalverteilt (Mittelwert 0), Volatilität 5 % von 10 Mio. EUR. Expected Shortfall zum Niveau 95,0 % (in Mio. EUR)?",
+"options": [
+"0,052",
+"1,031",
+"0,822",
+"0,054"
+],
+"answer": 1,
+"explanation": "$ES=\\sigma\\,\\frac{\\varphi(z_\\alpha)}{1-\\alpha}$."
+},
+{
+"id": "q_fef2a40ca9",
+"area": "VRM",
+"topic": "vrm1",
+"q": "Verlust normalverteilt (Mittelwert 0), Volatilität 2 % von 100 Mio. EUR. Expected Shortfall zum Niveau 97,5 % (in Mio. EUR)?",
+"options": [
+"3,920",
+"0,120",
+"0,117",
+"4,676"
+],
+"answer": 3,
+"explanation": "$ES=\\sigma\\,\\frac{\\varphi(z_\\alpha)}{1-\\alpha}$."
+},
+{
+"id": "q_f19e721f9e",
+"area": "VRM",
+"topic": "vrm1",
+"q": "Verlust normalverteilt (Mittelwert 0), Volatilität 1 % von 100 Mio. EUR. Expected Shortfall zum Niveau 97,5 % (in Mio. EUR)?",
+"options": [
+"1,960",
+"0,060",
+"0,058",
+"2,338"
+],
+"answer": 3,
+"explanation": "$ES=\\sigma\\,\\frac{\\varphi(z_\\alpha)}{1-\\alpha}$."
+},
+{
+"id": "q_2956fcd3e8",
+"area": "VRM",
+"topic": "vrm6",
+"q": "Einperiodiger Binomialbaum: S₀ = 100, u = 1,1000, d = 0,9091, stetiger Zins 4 %, Laufzeit 1 Jahr. Preis einer europäischen Call mit Strike 105?",
+"options": [
+"3,314",
+"2,402",
+"3,450",
+"1,489"
+],
+"answer": 0,
+"explanation": "$p=\\frac{e^{rT}-d}{u-d}=0{,}6899$; $c=e^{-rT}[p\\,c_u+(1-p)c_d]$ = 3,314."
+},
+{
+"id": "q_b92913ed31",
+"area": "VRM",
+"topic": "vrm6",
+"q": "Einperiodiger Binomialbaum: S₀ = 80, u = 1,1000, d = 0,9091, stetiger Zins 2 %, Laufzeit 1 Jahr. Preis einer europäischen Call mit Strike 85?",
+"options": [
+"1,470",
+"1,746",
+"1,229",
+"1,711"
+],
+"answer": 3,
+"explanation": "$p=\\frac{e^{rT}-d}{u-d}=0{,}5820$; $c=e^{-rT}[p\\,c_u+(1-p)c_d]$ = 1,711."
+},
+{
+"id": "q_25390b6e3d",
+"area": "VRM",
+"topic": "vrm6",
+"q": "Einperiodiger Binomialbaum: S₀ = 80, u = 1,2500, d = 0,8000, stetiger Zins 2 %, Laufzeit 1 Jahr. Preis einer europäischen Call mit Strike 80?",
+"options": [
+"9,802",
+"10,011",
+"9,593",
+"9,787"
+],
+"answer": 2,
+"explanation": "$p=\\frac{e^{rT}-d}{u-d}=0{,}4893$; $c=e^{-rT}[p\\,c_u+(1-p)c_d]$ = 9,593."
+},
+{
+"id": "q_4ba5d8f047",
+"area": "VRM",
+"topic": "vrm6",
+"q": "Einperiodiger Binomialbaum: S₀ = 100, u = 1,2000, d = 0,8333, stetiger Zins 2 %, Laufzeit 1 Jahr. Preis einer europäischen Call mit Strike 100?",
+"options": [
+"9,992",
+"9,612",
+"9,802",
+"10,194"
+],
+"answer": 0,
+"explanation": "$p=\\frac{e^{rT}-d}{u-d}=0{,}5097$; $c=e^{-rT}[p\\,c_u+(1-p)c_d]$ = 9,992."
+},
+{
+"id": "q_245d21e580",
+"area": "VRM",
+"topic": "vrm6",
+"q": "Einperiodiger Binomialbaum: S₀ = 100, u = 1,2500, d = 0,8000, stetiger Zins 3 %, Laufzeit 1 Jahr. Preis einer europäischen Call mit Strike 105?",
+"options": [
+"9,469",
+"9,704",
+"9,940",
+"10,242"
+],
+"answer": 2,
+"explanation": "$p=\\frac{e^{rT}-d}{u-d}=0{,}5121$; $c=e^{-rT}[p\\,c_u+(1-p)c_d]$ = 9,940."
+},
+{
+"id": "q_75592932d3",
+"area": "VRM",
+"topic": "vrm6",
+"q": "Einperiodiger Binomialbaum: S₀ = 100, u = 1,1000, d = 0,8000, stetiger Zins 3 %, Laufzeit 1 Jahr. Preis einer europäischen Call mit Strike 100?",
+"options": [
+"4,852",
+"7,682",
+"2,250",
+"7,455"
+],
+"answer": 3,
+"explanation": "$p=\\frac{e^{rT}-d}{u-d}=0{,}7682$; $c=e^{-rT}[p\\,c_u+(1-p)c_d]$ = 7,455."
+},
+{
+"id": "q_d1e18550be",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Anleihe mit Nominal 100, jährlichem Kupon 2 %, Restlaufzeit 5 Jahre, Rendite 5 % (jährlich). DV01 (Preisänderung in EUR pro 1 Basispunkt)?",
+"options": [
+"0,3970",
+"0,0397",
+"0,0435",
+"0,0417"
+],
+"answer": 1,
+"explanation": "$DV01=D_{mod}\\cdot P\\cdot 0{,}0001$ mit $D_{mod}=\\frac{D_{Mac}}{1+y}$."
+},
+{
+"id": "q_5de3b5825c",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Anleihe mit Nominal 100, jährlichem Kupon 3 %, Restlaufzeit 5 Jahre, Rendite 3 % (jährlich). DV01 (Preisänderung in EUR pro 1 Basispunkt)?",
+"options": [
+"0,4580",
+"0,0458",
+"0,0500",
+"0,0472"
+],
+"answer": 1,
+"explanation": "$DV01=D_{mod}\\cdot P\\cdot 0{,}0001$ mit $D_{mod}=\\frac{D_{Mac}}{1+y}$."
+},
+{
+"id": "q_73ac6669bf",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Anleihe mit Nominal 100, jährlichem Kupon 4 %, Restlaufzeit 10 Jahre, Rendite 4 % (jährlich). DV01 (Preisänderung in EUR pro 1 Basispunkt)?",
+"options": [
+"0,8111",
+"0,0811",
+"0,0844",
+"0,1000"
+],
+"answer": 1,
+"explanation": "$DV01=D_{mod}\\cdot P\\cdot 0{,}0001$ mit $D_{mod}=\\frac{D_{Mac}}{1+y}$."
+},
+{
+"id": "q_3df4a2a640",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Anleihe mit Nominal 100, jährlichem Kupon 5 %, Restlaufzeit 10 Jahre, Rendite 4 % (jährlich). DV01 (Preisänderung in EUR pro 1 Basispunkt)?",
+"options": [
+"0,8515",
+"0,1081",
+"0,0851",
+"0,0886"
+],
+"answer": 2,
+"explanation": "$DV01=D_{mod}\\cdot P\\cdot 0{,}0001$ mit $D_{mod}=\\frac{D_{Mac}}{1+y}$."
+},
+{
+"id": "q_8e8ed23c86",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Anleihe mit Nominal 100, jährlichem Kupon 5 %, Restlaufzeit 7 Jahre, Rendite 2 % (jährlich). DV01 (Preisänderung in EUR pro 1 Basispunkt)?",
+"options": [
+"0,0836",
+"0,0722",
+"0,0736",
+"0,7218"
+],
+"answer": 1,
+"explanation": "$DV01=D_{mod}\\cdot P\\cdot 0{,}0001$ mit $D_{mod}=\\frac{D_{Mac}}{1+y}$."
+},
+{
+"id": "q_faf33e895c",
+"area": "VRM",
+"topic": "vrm5",
+"q": "Anleihe mit Nominal 100, jährlichem Kupon 4 %, Restlaufzeit 5 Jahre, Rendite 2 % (jährlich). DV01 (Preisänderung in EUR pro 1 Basispunkt)?",
+"options": [
+"0,0499",
+"0,0509",
+"0,4987",
+"0,0547"
+],
+"answer": 0,
+"explanation": "$DV01=D_{mod}\\cdot P\\cdot 0{,}0001$ mit $D_{mod}=\\frac{D_{Mac}}{1+y}$."
+},
+{
+"id": "q_2ce92225b6",
+"area": "VRM",
+"topic": "vrm9",
+"q": "Der Credit Spread einer Anleihe beträgt 120 Basispunkte, die Recovery Rate 50 %. Näherungsweise implizite jährliche Ausfallwahrscheinlichkeit?",
+"options": [
+"2,40 %",
+"0,60 %",
+"4,80 %",
+"1,20 %"
+],
+"answer": 0,
+"explanation": "$s\\approx PD\\cdot(1-RR)\\Rightarrow PD\\approx\\frac{s}{1-RR}$."
+},
+{
+"id": "q_8ce468f81e",
+"area": "VRM",
+"topic": "vrm9",
+"q": "Der Credit Spread einer Anleihe beträgt 60 Basispunkte, die Recovery Rate 50 %. Näherungsweise implizite jährliche Ausfallwahrscheinlichkeit?",
+"options": [
+"2,40 %",
+"0,30 %",
+"0,60 %",
+"1,20 %"
+],
+"answer": 3,
+"explanation": "$s\\approx PD\\cdot(1-RR)\\Rightarrow PD\\approx\\frac{s}{1-RR}$."
+},
+{
+"id": "q_b5aac75862",
+"area": "VRM",
+"topic": "vrm9",
+"q": "Der Credit Spread einer Anleihe beträgt 180 Basispunkte, die Recovery Rate 40 %. Näherungsweise implizite jährliche Ausfallwahrscheinlichkeit?",
+"options": [
+"1,80 %",
+"3,00 %",
+"4,50 %",
+"1,08 %"
+],
+"answer": 1,
+"explanation": "$s\\approx PD\\cdot(1-RR)\\Rightarrow PD\\approx\\frac{s}{1-RR}$."
+},
+{
+"id": "q_784957b958",
+"area": "VRM",
+"topic": "vrm9",
+"q": "Der Credit Spread einer Anleihe beträgt 60 Basispunkte, die Recovery Rate 30 %. Näherungsweise implizite jährliche Ausfallwahrscheinlichkeit?",
+"options": [
+"0,60 %",
+"0,86 %",
+"0,42 %",
+"2,00 %"
+],
+"answer": 1,
+"explanation": "$s\\approx PD\\cdot(1-RR)\\Rightarrow PD\\approx\\frac{s}{1-RR}$."
+},
+{
+"id": "q_1f087421a7",
+"area": "VRM",
+"topic": "vrm9",
+"q": "Der Credit Spread einer Anleihe beträgt 60 Basispunkte, die Recovery Rate 40 %. Näherungsweise implizite jährliche Ausfallwahrscheinlichkeit?",
+"options": [
+"1,50 %",
+"0,60 %",
+"1,00 %",
+"0,36 %"
+],
+"answer": 2,
+"explanation": "$s\\approx PD\\cdot(1-RR)\\Rightarrow PD\\approx\\frac{s}{1-RR}$."
+},
+{
+"id": "q_6370e2014a",
+"area": "VRM",
+"topic": "vrm9",
+"q": "Der Credit Spread einer Anleihe beträgt 240 Basispunkte, die Recovery Rate 40 %. Näherungsweise implizite jährliche Ausfallwahrscheinlichkeit?",
+"options": [
+"2,40 %",
+"4,00 %",
+"1,44 %",
+"6,00 %"
+],
+"answer": 1,
+"explanation": "$s\\approx PD\\cdot(1-RR)\\Rightarrow PD\\approx\\frac{s}{1-RR}$."
 }
 ];
