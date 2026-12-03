@@ -1,5 +1,5 @@
 // Automatisch erzeugt (tools/gen_sw.py) – Offline-Cache der FRM-Lern-App
-const CACHE = 'frm-lern-app-580b0e344041';
+const CACHE = 'frm-lern-app-554447e36754';
 const ASSETS = [
   "./",
   "./css/app.css",
@@ -11,6 +11,8 @@ const ASSETS = [
   "./js/app.js",
   "./js/curriculum.js",
   "./js/data/content.js",
+  "./js/data/part2.js",
+  "./js/learning.js",
   "./js/plan.js",
   "./js/richtext.js",
   "./js/srs.js",
