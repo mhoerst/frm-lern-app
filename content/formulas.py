@@ -270,3 +270,10 @@ F('vrm12', 'Stresstest: Verlust bei Schock', r'\Delta V\approx\sum_i \frac{\part
   [(r'\Delta x_i', 'Schock des Risikofaktors $i$')], f"DV01 $=-12\\,000$ EUR/bp, Zinsschock $+200$ bp: $\\Delta V={m(-12000*200,0)}$ EUR (linear, ohne Konvexität).", -2400000.0, -12000 * 200, ['Stresstest', 'Szenario', 'Stress'])
 F('vrm12', 'Reverse Stress Test / Kapitalquote', r'CET1\text{-Quote}=\frac{CET1}{RWA}',
   [(r'RWA', 'risikogewichtete Aktiva')], f"CET1 12 Mrd., RWA 100 Mrd.: ${pc(0.12,0)}$; nach Verlust 4 Mrd.: ${pc(8/100,0)}$.", 0.08, (12 - 4) / 100, ['CET1', 'Kapitalquote', 'Reverse', 'Stresstest'])
+
+
+# Ergänzung (v1.3): weitere doppelt berechnete Formeln aus formulas_ext.py, danach nach Einheit sortiert
+from formulas_ext import extend as _extend
+_extend(lambda u, name, tex, vars_, ex, val, alt, kw, tol: F(u, name, tex, vars_, ex, val, alt, kw, tol))
+_AREA_ORDER = {'frm': 0, 'qa': 1, 'fmp': 2, 'vrm': 3}
+FORMULAS.sort(key=lambda x: (_AREA_ORDER[x['unit'].rstrip('0123456789')], int(x['unit'].lstrip('abcdefghijklmnopqrstuvwxyz'))))

@@ -571,19 +571,18 @@
   ]
  },
  "formelsammlung": {
-  "formeln": 107,
+  "formeln": 144,
   "je_bereich": {
-   "FRM": 16,
-   "QA": 32,
-   "FMP": 24,
-   "VRM": 35
+   "FRM": 22,
+   "QA": 34,
+   "FMP": 38,
+   "VRM": 50
   },
-  "mit_gerechnetem_beispiel_und_gegenprobe": 100,
-  "kartenverknuepfungen": 354,
+  "mit_gerechnetem_beispiel_und_gegenprobe": 137,
+  "kartenverknuepfungen": 485,
   "einheiten_ohne_formel": [
    "frm10",
    "frm3",
-   "frm4",
    "frm8",
    "frm9"
   ]

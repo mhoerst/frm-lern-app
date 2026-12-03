@@ -1,0 +1,223 @@
+{
+ "pruefungen": [
+  {
+   "id": "x1",
+   "fragen": 100,
+   "je_bereich": {
+    "FMP": 30,
+    "VRM": 30,
+    "QA": 20,
+    "FRM": 20
+   },
+   "rechen": 55,
+   "konzept": 45
+  },
+  {
+   "id": "x2",
+   "fragen": 100,
+   "je_bereich": {
+    "FMP": 30,
+    "FRM": 20,
+    "VRM": 30,
+    "QA": 20
+   },
+   "rechen": 55,
+   "konzept": 45
+  },
+  {
+   "id": "x3",
+   "fragen": 100,
+   "je_bereich": {
+    "VRM": 30,
+    "FRM": 20,
+    "FMP": 30,
+    "QA": 20
+   },
+   "rechen": 55,
+   "konzept": 45
+  },
+  {
+   "id": "x4",
+   "fragen": 100,
+   "je_bereich": {
+    "QA": 20,
+    "FMP": 30,
+    "VRM": 30,
+    "FRM": 20
+   },
+   "rechen": 55,
+   "konzept": 45
+  }
+ ],
+ "rechenfragen_geprueft": 220,
+ "max_abweichung_absolut": 0.001413239493558649,
+ "max_abweichung_relativ": 1.6917975351175253e-05,
+ "verworfen": [
+  {
+   "vorlage": "mk_qa_bayes3",
+   "grund": "Hauptrechnung 0.43749999999999994 ≠ Gegenprobe 0.4375",
+   "frage": "Fondsmanager sind gut (25 %), durchschnittlich (50 %) oder schwach (25 %). Die Wahrscheinl"
+  },
+  {
+   "vorlage": "mk_qa_bayes3",
+   "grund": "Hauptrechnung 0.43749999999999994 ≠ Gegenprobe 0.4375",
+   "frage": "Fondsmanager sind gut (25 %), durchschnittlich (50 %) oder schwach (25 %). Die Wahrscheinl"
+  }
+ ],
+ "vorlagen": {
+  "mk_fmp_accrued": 2,
+  "mk_vrm_transition": 2,
+  "mk_fmp_mvhedge": 2,
+  "mk_vrm_moddur": 2,
+  "mk_qa_ci": 2,
+  "mk_frm_tranche": 2,
+  "mk_vrm_ytm": 2,
+  "mk_fmp_collar": 2,
+  "mk_qa_jointdef": 2,
+  "mk_fmp_smm": 2,
+  "mk_qa_samplesize": 2,
+  "mk_vrm_var_mu": 2,
+  "mk_fmp_asian": 2,
+  "mk_vrm_durconv": 2,
+  "mk_frm_cml": 2,
+  "mk_vrm_rnprob": 2,
+  "mk_vrm_bsmput_q": 2,
+  "mk_vrm_dv01hedge": 2,
+  "mk_frm_capm": 2,
+  "mk_frm_m2": 2,
+  "mk_qa_tstat": 2,
+  "mk_qa_lognorm": 2,
+  "mk_vrm_kupiec": 2,
+  "mk_fmp_commodity": 2,
+  "mk_qa_ols": 2,
+  "mk_vrm_cva_simple": 2,
+  "mk_frm_sortino": 2,
+  "mk_qa_bayes": 2,
+  "mk_vrm_ul2": 2,
+  "mk_frm_apt": 2,
+  "mk_qa_discrete_sd": 2,
+  "mk_qa_ar1var": 2,
+  "mk_fmp_basis": 2,
+  "mk_fmp_fxfwd": 2,
+  "mk_vrm_compvar": 2,
+  "mk_fmp_parswap": 2,
+  "mk_vrm_subadd": 2,
+  "mk_qa_mcse": 2,
+  "mk_vrm_lognvar": 2,
+  "mk_fmp_convadj": 2,
+  "mk_fmp_combined": 2,
+  "mk_fmp_binary": 2,
+  "mk_fmp_bullspread": 2,
+  "mk_vrm_binom2": 2,
+  "mk_frm_portvol": 2,
+  "mk_vrm_gammaneutral": 2,
+  "mk_vrm_sma": 2,
+  "mk_fmp_pcp": 2,
+  "mk_qa_fstat": 2,
+  "mk_vrm_scale": 2,
+  "mk_vrm_vega": 2,
+  "mk_fmp_hazard": 2,
+  "mk_fmp_fra": 2,
+  "mk_fmp_ctd": 2,
+  "mk_qa_binom": 2,
+  "mk_vrm_lda": 2,
+  "mk_vrm_ul": 2,
+  "mk_frm_jensen": 2,
+  "mk_fmp_nav": 2,
+  "mk_vrm_kr01": 2,
+  "mk_qa_adjr2": 2,
+  "mk_vrm_bootstrap": 2,
+  "mk_qa_pvalue": 2,
+  "mk_fmp_swapval": 2,
+  "mk_frm_minvar": 2,
+  "mk_fmp_fwd_div": 2,
+  "mk_fmp_yconv": 2,
+  "mk_qa_bayes3": 2,
+  "mk_fmp_betahedge": 2,
+  "mk_qa_skew": 2,
+  "mk_vrm_vasicek": 2,
+  "mk_frm_raroc": 2,
+  "mk_vrm_dv01": 2,
+  "mk_fmp_straddle": 2,
+  "mk_fmp_fwdvalue": 2,
+  "mk_vrm_agew": 2,
+  "mk_vrm_convex": 2,
+  "mk_frm_el_ccf": 2,
+  "mk_vrm_country": 2,
+  "mk_fmp_durhedge": 2,
+  "mk_vrm_dgapprox": 2,
+  "mk_frm_ir": 2,
+  "mk_fmp_ccyswap": 2,
+  "mk_vrm_spotprice": 2,
+  "mk_fmp_cashrec": 2,
+  "mk_qa_bic": 2,
+  "mk_vrm_uniform": 2,
+  "mk_qa_jointcorr": 2,
+  "mk_vrm_disces": 2,
+  "mk_frm_taxhedge": 2,
+  "mk_frm_treynor": 2,
+  "mk_qa_autocorrvar": 2,
+  "mk_vrm_deltahedge": 2,
+  "mk_fmp_lowerbound": 2,
+  "mk_vrm_bsmcall": 2,
+  "mk_vrm_backz": 2,
+  "mk_vrm_var3": 2,
+  "mk_qa_r2": 2,
+  "mk_fmp_butterfly": 2,
+  "mk_vrm_amput": 2,
+  "mk_fmp_cross": 2,
+  "mk_qa_ar1": 2,
+  "mk_qa_poisson": 2,
+  "mk_fmp_margin": 2,
+  "mk_vrm_hazmarg": 2,
+  "mk_qa_garch_fc": 2,
+  "mk_fmp_mortgage": 2,
+  "mk_fmp_fwdrate": 2,
+  "mk_fmp_lookback": 2,
+  "mk_qa_sumnorm": 2
+ },
+ "pools": {
+  "FRM": {
+   "rechen_erzeugt": 30,
+   "konzept_vorhanden": 52,
+   "reserve_rechen": 2,
+   "reserve_konzept": 0
+  },
+  "QA": {
+   "rechen_erzeugt": 50,
+   "konzept_vorhanden": 32,
+   "reserve_rechen": 2,
+   "reserve_konzept": 0
+  },
+  "FMP": {
+   "rechen_erzeugt": 68,
+   "konzept_vorhanden": 52,
+   "reserve_rechen": 0,
+   "reserve_konzept": 0
+  },
+  "VRM": {
+   "rechen_erzeugt": 82,
+   "konzept_vorhanden": 44,
+   "reserve_rechen": 6,
+   "reserve_konzept": 0
+  }
+ },
+ "quoten_je_pruefung": {
+  "FRM": {
+   "rechen": 7,
+   "konzept": 13
+  },
+  "QA": {
+   "rechen": 12,
+   "konzept": 8
+  },
+  "FMP": {
+   "rechen": 17,
+   "konzept": 13
+  },
+  "VRM": {
+   "rechen": 19,
+   "konzept": 11
+  }
+ }
+}
