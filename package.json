@@ -1,6 +1,6 @@
 {
   "name": "frm-lern-app",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "FRM Part I Lern-App (PWA)",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
